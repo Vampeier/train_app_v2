@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%86%3C/text%3E%3C/svg%3E">
+    <title>Zugsuche &amp; Liste speichern</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-3 font-sans">
+    <div class="max-w-2xl mx-auto space-y-4">
+
+        <!-- Suchformular mit Datum, Zug-Nr., Schnell-Checkbox & API-Parameter-Button -->
+        <form id="searchForm" class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2.5">
+            <div class="flex flex-wrap gap-2 items-end">
+                <div class="w-36">
+                    <label for="saveDate" class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Datum</label>
+                    <input type="date" id="saveDate" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white">
+                </div>
+                <div class="flex-1 min-w-[160px]">
+                    <label for="searchQuery" class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Zug-Nr. / Linie / SEV</label>
+                    <input type="text" id="searchQuery" placeholder="z.B. 55691, RB60 oder SEV"
+                           class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-white">
+                </div>
+                <button type="submit" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs px-4 py-2.5 rounded-lg transition">
+                    Suchen
+                </button>
+                <button type="button" id="openAdvancedBtn"
+                        class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-300 font-mono text-xs px-3 py-2.5 rounded-lg transition"
+                        title="Alle GET /trips Parameter bearbeiten">
+                    ⚙ API-Parameter
+                </button>
+            </div>
+
+            <!-- Schnell-Schalter für onlyCurrentlyRunning direkt unter Datum & Zug -->
+            <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                <label class="flex items-center gap-2 cursor-pointer text-xs font-mono text-slate-300 select-none">
+                    <input type="checkbox" id="quickOnlyCurrentlyRunning" class="rounded bg-slate-950 border-slate-700 accent-cyan-400">
+                    <span>Nur aktuell fahrende Fahrten <span class="text-slate-500">(onlyCurrentlyRunning)</span></span>
+                </label>
+            </div>
+        </form>
+
+        <div id="statusBox" class="text-xs font-mono text-slate-400 px-1">Lade API-Grundeinstellungen…</div>
+
+        <!-- Suchergebnisse -->
+        <div id="resultsList" class="space-y-2.5"></div>
+
+        <!-- Farblich abgesetztes Feld für gespeicherte Züge -->
+        <div class="bg-indigo-950/35 border-2 border-indigo-500/45 rounded-xl p-3 space-y-2.5 shadow-lg shadow-indigo-950/40">
+            <div class="flex items-center justify-between gap-2 border-b border-indigo-500/25 pb-2">
+                <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-indigo-200 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                    Gespeicherte Züge (<span id="savedCount">0</span>)
+                </h2>
+                <span id="savedDateBadge" class="text-xs font-mono text-cyan-300 bg-slate-950/70 px-2 py-0.5 rounded border border-indigo-500/30"></span>
+            </div>
+            <div id="savedList" class="space-y-2 text-xs font-mono"></div>
+        </div>
+    </div>
+
+    <!-- Popup-Fenster für alle GET /trips Parameter -->
+    <div id="advancedModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-4 shadow-2xl space-y-3 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div>
+                    <h3 class="text-sm font-mono font-bold text-cyan-300">Fahrtensuche (GET /trips) — Alle Parameter</h3>
+                    <div id="paramSourceLabel" class="text-[10px] font-mono text-slate-400"></div>
+                </div>
+                <button type="button" id="closeAdvancedBtn" class="text-slate-400 hover:text-white text-xs px-2 py-1 rounded bg-slate-800">✕</button>
+            </div>
+
+            <form id="advancedForm" class="space-y-3 text-xs font-mono">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Suchbegriff: Linie oder Fahrtnummer (query)</label>
+                        <input type="text" name="query" placeholder="z.B. 55691 oder RB60"
+                               class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Genauer Linienname (lineName)</label>
+                        <input type="text" name="lineName" placeholder="z.B. RB60"
+                               class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Hält aktuell an Haltestelle-ID (currentlyStoppingAt)</label>
+                        <input type="text" name="currentlyStoppingAt" placeholder="z.B. 900320102"
+                               class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Verkehrsunternehmen / Betreiber (operatorNames)</label>
+                        <input type="text" name="operatorNames" placeholder="z.B. Niederbarnimer Eisenbahn"
+                               class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-white">
+                    </div>
+                    <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Antwortsprache (language)</label>
+                            <input type="text" name="language" value="de"
+                                   class="bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-white w-32">
+                        </div>
+                        <label class="flex items-center gap-2 cursor-pointer text-[11px] text-slate-200 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 mt-3 sm:mt-4">
+                            <input type="checkbox" name="autoUseSaveDateRange" id="autoUseSaveDateRange" checked class="accent-cyan-400">
+                            <span>Bei Schnellsuche automatisch Tageszeitraum (00:00–23:59) vom Suchdatum nutzen</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Gruppierter Zeitbereich: when vs. fromWhen / untilWhen -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                        <span class="text-[11px] font-bold text-cyan-300">Zeitraum (Einzelzeitpunkt schließt Von/Bis aus)</span>
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-300" id="dateFormatRadios">
+                            <label class="flex items-center gap-1 cursor-pointer">
+                                <input type="radio" name="dateFormat" value="iso" checked class="accent-cyan-400">
+                                <span>ISO-8601</span>
+                            </label>
+                            <label class="flex items-center gap-1 cursor-pointer">
+                                <input type="radio" name="dateFormat" value="unix" class="accent-cyan-400">
+                                <span>UNIX-Zeitstempel</span>
+                            </label>
+                            <label class="flex items-center gap-1 cursor-pointer">
+                                <input type="radio" name="dateFormat" value="human" class="accent-cyan-400">
+                                <span>Freitext / Relativ (z.B. tomorrow 2pm)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="groupWhen" class="bg-slate-900/80 border border-slate-800 rounded-lg p-2.5 space-y-1.5 transition">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="text-[11px] text-slate-300 font-bold">Zeitpunkt (when)</label>
+                            <input type="datetime-local" id="dtWhen" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-cyan-300">
+                        </div>
+                        <input type="text" name="when" id="inputWhen"
+                               placeholder="z.B. 2026-11-20T08:00:00 oder 1795161600 oder tomorrow 2pm"
+                               class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-white">
+                    </div>
+
+                    <div id="groupRange" class="bg-slate-900/80 border border-slate-800 rounded-lg p-2.5 space-y-2.5 transition">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-slate-300 font-bold">Zeitfenster von – bis (fromWhen &amp; untilWhen)</span>
+                            <button type="button" id="fillFromSaveDateBtn"
+                                    class="text-[10px] bg-slate-800 hover:bg-slate-700 text-cyan-300 px-2 py-0.5 rounded border border-slate-700">
+                                Ganzes Suchdatum übernehmen
+                            </button>
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-[11px] text-slate-400">Startzeitpunkt / Von (fromWhen)</label>
+                                <input type="datetime-local" id="dtFromWhen" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-cyan-300">
+                            </div>
+                            <input type="text" name="fromWhen" id="inputFromWhen"
+                                   placeholder="z.B. 2026-11-20T00:00:00"
+                                   class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-white">
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-[11px] text-slate-400">Endzeitpunkt / Bis (untilWhen)</label>
+                                <input type="datetime-local" id="dtUntilWhen" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-cyan-300">
+                            </div>
+                            <input type="text" name="untilWhen" id="inputUntilWhen"
+                                   placeholder="z.B. 2026-11-20T23:59:59"
+                                   class="w-full bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-white">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+                    <div class="text-[11px] font-bold text-cyan-300">Optionen &amp; Schalter (klicke auf ⓘ für Erklärung)</div>
+                    <div id="flagsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]"></div>
+                </div>
+
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+                    <div class="text-[11px] font-bold text-cyan-300">Verkehrsmittel</div>
+                    <div id="productsContainer" class="grid grid-cols-1 gap-1.5 text-[11px]"></div>
+                </div>
+
+                <div>
+                    <div class="text-[11px] text-slate-400 mb-1">Generierte Anfrage-URL</div>
+                    <div id="previewUrlBox" class="bg-slate-950 border border-slate-800 rounded-lg p-2 text-[11px] text-cyan-300 break-all"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button type="button" id="resetDefaultsBtn"
+                            class="bg-amber-950/80 hover:bg-amber-900 border border-amber-700/70 text-amber-200 px-3 py-1.5 rounded-lg">
+                        ↺ Grundeinstellungen laden
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" id="cancelAdvancedBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg">Schließen</button>
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-1.5 rounded-lg">Abfrage ausführen</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<script type="module">
+    import { buildTripsUrl, fetchTrips } from './include/js/vbb_api.js';
+    import { loadSettings, getSettings } from './include/js/settings.js';
+    import {
+        hhmmFromIso,
+        datePartFromIso,
+        formatRealtimeAge,
+        formatLocalIsoOffset,
+        getLocalTodayIso
+    } from './include/js/date_utils.js';
+    import {
+        loadStopsDb,
+        purgeOldDays,
+        shortStationName,
+        resolveRl100,
+        resolveStopId,
+        formatUnixTimestampIso,
+        buildSearchAnchor,
+        normalizeStoredTrain,
+        getDayMap,
+        saveTrainRecord,
+        deleteTrainRecord,
+        moveTrainRecord,
+        parseStopoversList,
+        loadStopoversForTrain
+    } from './include/js/train_store.js';
+
+    const PARAM_STORAGE_KEY = 'neb_trips_api_params_v1';
+    const DEFAULTS_JSON_URL = 'include/parameter/trips_defaults.json';
+
+    const FALLBACK_DEFAULTS = {
+        lineName: '',
+        currentlyStoppingAt: '',
+        operatorNames: '',
+        language: 'de',
+        dateFormat: 'iso',
+        when: '',
+        fromWhen: '',
+        untilWhen: '',
+        autoUseSaveDateRange: true,
+        flags: {
+            onlyCurrentlyRunning: false,
+            stopovers: false,
+            remarks: true,
+            subStops: false,
+            entrances: false,
+            pretty: false
+        },
+        products: {
+            regional: true,
+            bus: true,
+            suburban: true,
+            subway: true,
+            tram: true,
+            ferry: true,
+            express: true
+        }
+    };
+
+    const FLAGS_CONFIG = [
+        {
+            key: 'onlyCurrentlyRunning',
+            label: 'Nur aktuell fahrende Fahrten',
+            defaultChecked: false,
+            info: 'Wenn aktiviert, werden nur Fahrten zurückgegeben, die zum angegebenen Zeitpunkt bzw. Zeitraum tatsächlich unterwegs sind.'
+        },
+        {
+            key: 'stopovers',
+            label: 'Zwischenhalte laden',
+            defaultChecked: false,
+            info: 'Liefert bei /trips direkt Zwischenhalte; bei deaktiviertem Flag werden alle Halte über den „Halte“-Button per GET /trips/{id} geladen.'
+        },
+        {
+            key: 'remarks',
+            label: 'Hinweise & Meldungen laden',
+            defaultChecked: true,
+            info: 'Enthält Betriebs-, Störungs- und SEV-Hinweise (Remarks) zur jeweiligen Fahrt.'
+        },
+        {
+            key: 'subStops',
+            label: 'Unterhalte / Bahnsteigbereiche',
+            defaultChecked: false,
+            info: 'Parsen und Ausgeben untergeordneter Haltestellenbereiche bzw. Gleis-/Steigabschnitte.'
+        },
+        {
+            key: 'entrances',
+            label: 'Zugänge / Eingänge',
+            defaultChecked: false,
+            info: 'Parsen und Ausgeben von Zugängen und Eingängen an Haltestellen, sofern von HAFAS bereitgestellt.'
+        },
+        {
+            key: 'pretty',
+            label: 'Formatierte JSON-Antwort',
+            defaultChecked: false,
+            info: 'Gibt die JSON-Antwort der API mit Zeilenumbrüchen und Einrückungen formatiert aus.'
+        }
+    ];
+
+    const PRODUCTS_CONFIG = [
+        { key: 'regional', label: 'Regionalverkehr (RB / RE)', checked: true },
+        { key: 'bus', label: 'Bus / Schienenersatzverkehr (SEV)', checked: true },
+        { key: 'suburban', label: 'S-Bahn (S)', checked: true },
+        { key: 'subway', label: 'U-Bahn (U)', checked: true },
+        { key: 'tram', label: 'Straßenbahn', checked: true },
+        { key: 'ferry', label: 'Fähre', checked: true },
+        { key: 'express', label: 'Fernverkehr (IC / ICE)', checked: true }
+    ];
+
+    let isInitializingParams = false;
+    let lastExecutedQuery = '';
+
+    function getStartObj(norm) {
+        return norm?.start || norm?.abfahrt || {};
+    }
+
+    function getGoalObj(norm) {
+        return norm?.ziel || norm?.ankunft || {};
+    }
+
+    function renderFlagsAndProducts() {
+        const flagsBox = document.getElementById('flagsContainer');
+        flagsBox.innerHTML = '';
+
+        FLAGS_CONFIG.forEach((f, idx) => {
+            const wrap = document.createElement('div');
+            wrap.className = 'bg-slate-900/90 border border-slate-800 rounded-lg p-2 space-y-1.5';
+            wrap.innerHTML = `
+                <div class="flex items-center justify-between gap-1.5">
+                    <label class="flex items-center gap-1.5 cursor-pointer text-slate-200 min-w-0">
+                        <input type="checkbox" name="${f.key}" ${f.defaultChecked ? 'checked' : ''} class="rounded bg-slate-950 border-slate-700 accent-cyan-400">
+                        <span class="truncate">${f.label}</span>
+                    </label>
+                    <button type="button" data-info-target="flagInfo_${idx}"
+                            class="text-cyan-400 hover:text-cyan-200 font-bold px-1 rounded focus:outline-none shrink-0"
+                            title="Erklärung anzeigen">ⓘ</button>
+                </div>
+                <div id="flagInfo_${idx}" class="hidden text-[10px] leading-relaxed text-slate-300 bg-slate-950 border border-slate-800 rounded p-2">
+                    ${f.info}
+                </div>
+            `;
+            wrap.querySelector('button[data-info-target]').addEventListener('click', (e) => {
+                const targetId = e.currentTarget.getAttribute('data-info-target');
+                document.getElementById(targetId).classList.toggle('hidden');
+            });
+            flagsBox.appendChild(wrap);
+        });
+
+        const prodBox = document.getElementById('productsContainer');
+        prodBox.innerHTML = '';
+        PRODUCTS_CONFIG.forEach(p => {
+            const lbl = document.createElement('label');
+            lbl.className = 'flex items-center gap-2 cursor-pointer text-slate-200 bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1.5';
+            lbl.innerHTML = `
+                <input type="checkbox" name="prod_${p.key}" ${p.checked ? 'checked' : ''} class="rounded bg-slate-950 border-slate-700 accent-cyan-400">
+                <span>${p.label}</span>
+            `;
+            prodBox.appendChild(lbl);
+        });
+    }
+
+    renderFlagsAndProducts();
+
+    const quickOnlyCurEl = document.getElementById('quickOnlyCurrentlyRunning');
+    quickOnlyCurEl.addEventListener('change', () => {
+        const advForm = document.getElementById('advancedForm');
+        if (advForm.elements.onlyCurrentlyRunning) {
+            advForm.elements.onlyCurrentlyRunning.checked = quickOnlyCurEl.checked;
+        }
+        updatePreviewUrl();
+        saveApiParamsToStorage();
+    });
+
+    function getSelectedDateFormat() {
+        const checked = document.querySelector('input[name="dateFormat"]:checked');
+        return checked ? checked.value : 'iso';
+    }
+
+    function formatLocalDateTime(dtLocalStr, mode) {
+        if (!dtLocalStr) return '';
+        const d = new Date(dtLocalStr);
+        if (Number.isNaN(d.getTime())) return '';
+
+        if (mode === 'unix') {
+            return String(Math.floor(d.getTime() / 1000));
+        }
+
+        const pad = n => String(n).padStart(2, '0');
+        const offsetStr = formatLocalIsoOffset(d);
+        const isoWithTz = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00${offsetStr}`;
+        if (mode === 'human') {
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+        return isoWithTz;
+    }
+
+    function parseValueToDateLocal(rawVal) {
+        const val = String(rawVal || '').trim();
+        if (!val) return null;
+
+        let d = null;
+        if (/^\d{10}$/.test(val)) d = new Date(Number(val) * 1000);
+        else if (/^\d{13}$/.test(val)) d = new Date(Number(val));
+        else d = new Date(val);
+
+        if (!d || Number.isNaN(d.getTime())) return null;
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function applySaveDateRangeToInputs(dateStr) {
+        if (!dateStr) return;
+        const mode = getSelectedDateFormat();
+        const startLocal = `${dateStr}T00:00`;
+        const endLocal = `${dateStr}T23:59`;
+
+        document.getElementById('dtWhen').value = '';
+        document.getElementById('inputWhen').value = '';
+        document.getElementById('dtFromWhen').value = startLocal;
+        document.getElementById('dtUntilWhen').value = endLocal;
+        document.getElementById('inputFromWhen').value = formatLocalDateTime(startLocal, mode);
+        document.getElementById('inputUntilWhen').value = formatLocalDateTime(endLocal, mode);
+        updateTimeGroupLock();
+    }
+
+    function readFormParamsObject(overrideQuery) {
+        const form = document.getElementById('advancedForm');
+        const flags = {};
+        for (const f of FLAGS_CONFIG) {
+            flags[f.key] = Boolean(form.elements[f.key] && form.elements[f.key].checked);
+        }
+        const products = {};
+        for (const p of PRODUCTS_CONFIG) {
+            products[p.key] = Boolean(form.elements[`prod_${p.key}`] && form.elements[`prod_${p.key}`].checked);
+        }
+
+        const whenVal = document.getElementById('inputWhen').value.trim();
+        const fromWhenVal = document.getElementById('inputFromWhen').value.trim();
+        const untilWhenVal = document.getElementById('inputUntilWhen').value.trim();
+
+        const queryVal = overrideQuery !== undefined ? overrideQuery : form.elements.query.value.trim();
+
+        return {
+            query: queryVal,
+            lineName: form.elements.lineName.value.trim(),
+            currentlyStoppingAt: form.elements.currentlyStoppingAt.value.trim(),
+            operatorNames: form.elements.operatorNames.value.trim(),
+            language: form.elements.language.value.trim() || 'de',
+            dateFormat: getSelectedDateFormat(),
+            when: (whenVal && !fromWhenVal && !untilWhenVal) ? whenVal : '',
+            fromWhen: (!whenVal || fromWhenVal || untilWhenVal) ? fromWhenVal : '',
+            untilWhen: (!whenVal || fromWhenVal || untilWhenVal) ? untilWhenVal : '',
+            autoUseSaveDateRange: Boolean(document.getElementById('autoUseSaveDateRange').checked),
+            flags,
+            products
+        };
+    }
+
+    function saveApiParamsToStorage() {
+        if (isInitializingParams) return;
+        try {
+            localStorage.setItem(PARAM_STORAGE_KEY, JSON.stringify(readFormParamsObject()));
+            document.getElementById('paramSourceLabel').textContent = 'Quelle: Browserspeicher (localStorage)';
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    function applyParamsToForm(cfg, sourceText) {
+        isInitializingParams = true;
+        const form = document.getElementById('advancedForm');
+        const merged = {
+            ...FALLBACK_DEFAULTS,
+            ...(cfg || {}),
+            flags: { ...FALLBACK_DEFAULTS.flags, ...((cfg && cfg.flags) || {}) },
+            products: { ...FALLBACK_DEFAULTS.products, ...((cfg && cfg.products) || {}) }
+        };
+
+        form.elements.lineName.value = merged.lineName || '';
+        form.elements.currentlyStoppingAt.value = merged.currentlyStoppingAt || '';
+        form.elements.operatorNames.value = merged.operatorNames || '';
+        form.elements.language.value = merged.language || 'de';
+        document.getElementById('autoUseSaveDateRange').checked = merged.autoUseSaveDateRange !== false;
+
+        const fmtRadio = form.querySelector(`input[name="dateFormat"][value="${merged.dateFormat || 'iso'}"]`);
+        if (fmtRadio) fmtRadio.checked = true;
+
+        document.getElementById('inputWhen').value = merged.when || '';
+        document.getElementById('dtWhen').value = parseValueToDateLocal(merged.when) || '';
+
+        document.getElementById('inputFromWhen').value = merged.fromWhen || '';
+        document.getElementById('dtFromWhen').value = parseValueToDateLocal(merged.fromWhen) || '';
+
+        document.getElementById('inputUntilWhen').value = merged.untilWhen || '';
+        document.getElementById('dtUntilWhen').value = parseValueToDateLocal(merged.untilWhen) || '';
+
+        for (const f of FLAGS_CONFIG) {
+            if (form.elements[f.key]) {
+                form.elements[f.key].checked = Boolean(merged.flags[f.key]);
+            }
+        }
+        quickOnlyCurEl.checked = Boolean(merged.flags.onlyCurrentlyRunning);
+
+        for (const p of PRODUCTS_CONFIG) {
+            if (form.elements[`prod_${p.key}`]) {
+                form.elements[`prod_${p.key}`].checked = Boolean(merged.products[p.key]);
+            }
+        }
+
+        document.getElementById('paramSourceLabel').textContent = sourceText || '';
+        updateTimeGroupLock();
+        updatePreviewUrl();
+        isInitializingParams = false;
+    }
+
+    async function loadInitialApiParams(forceDefaultsFile = false) {
+        if (!forceDefaultsFile) {
+            try {
+                const raw = localStorage.getItem(PARAM_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    applyParamsToForm(parsed, 'Quelle: Browserspeicher (localStorage)');
+                    document.getElementById('statusBox').textContent = 'Bereit (API-Parameter aus Browserspeicher geladen).';
+                    return;
+                }
+            } catch (e) {
+                console.warn('Fehler beim Lesen der API-Parameter aus localStorage:', e);
+            }
+        }
+
+        try {
+            const res = await fetch(DEFAULTS_JSON_URL, { cache: 'no-store' });
+            if (res.ok) {
+                const jsonCfg = await res.json();
+                applyParamsToForm(jsonCfg, `Quelle: ${DEFAULTS_JSON_URL}`);
+                document.getElementById('statusBox').textContent = `Bereit (Grundeinstellungen aus ${DEFAULTS_JSON_URL} geladen).`;
+                return;
+            }
+        } catch (e) {
+            console.warn('Konnte trips_defaults.json nicht laden, nutze interne Standards:', e);
+        }
+
+        applyParamsToForm(FALLBACK_DEFAULTS, 'Quelle: Interne Standardwerte');
+        document.getElementById('statusBox').textContent = 'Bereit (Standard-Parameter geladen).';
+    }
+
+    function bindDatePair(dtId, inputId) {
+        const dtEl = document.getElementById(dtId);
+        const inpEl = document.getElementById(inputId);
+
+        dtEl.addEventListener('change', () => {
+            const converted = formatLocalDateTime(dtEl.value, getSelectedDateFormat());
+            if (converted) inpEl.value = converted;
+            updateTimeGroupLock();
+            updatePreviewUrl();
+            saveApiParamsToStorage();
+        });
+
+        inpEl.addEventListener('input', () => {
+            const parsedDt = parseValueToDateLocal(inpEl.value);
+            if (parsedDt) dtEl.value = parsedDt;
+            updateTimeGroupLock();
+            updatePreviewUrl();
+            saveApiParamsToStorage();
+        });
+    }
+
+    bindDatePair('dtWhen', 'inputWhen');
+    bindDatePair('dtFromWhen', 'inputFromWhen');
+    bindDatePair('dtUntilWhen', 'inputUntilWhen');
+
+    document.querySelectorAll('input[name="dateFormat"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+            const mode = getSelectedDateFormat();
+            [['dtWhen', 'inputWhen'], ['dtFromWhen', 'inputFromWhen'], ['dtUntilWhen', 'inputUntilWhen']].forEach(([dtId, inpId]) => {
+                const dtVal = document.getElementById(dtId).value;
+                const inpEl = document.getElementById(inpId);
+                if (dtVal) {
+                    inpEl.value = formatLocalDateTime(dtVal, mode);
+                } else if (inpEl.value.trim()) {
+                    const parsed = parseValueToDateLocal(inpEl.value);
+                    if (parsed) {
+                        document.getElementById(dtId).value = parsed;
+                        inpEl.value = formatLocalDateTime(parsed, mode);
+                    }
+                }
+            });
+            updatePreviewUrl();
+            saveApiParamsToStorage();
+        });
+    });
+
+    function updateTimeGroupLock() {
+        const hasWhen = Boolean(document.getElementById('inputWhen').value.trim());
+        const hasRange = Boolean(
+            document.getElementById('inputFromWhen').value.trim() ||
+            document.getElementById('inputUntilWhen').value.trim()
+        );
+
+        const groupWhen = document.getElementById('groupWhen');
+        const groupRange = document.getElementById('groupRange');
+        const whenControls = [document.getElementById('dtWhen'), document.getElementById('inputWhen')];
+        const rangeControls = [
+            document.getElementById('dtFromWhen'),
+            document.getElementById('inputFromWhen'),
+            document.getElementById('dtUntilWhen'),
+            document.getElementById('inputUntilWhen')
+        ];
+
+        if (hasWhen && !hasRange) {
+            rangeControls.forEach(el => { el.disabled = true; });
+            groupRange.classList.add('opacity-50', 'pointer-events-none');
+            whenControls.forEach(el => { el.disabled = false; });
+            groupWhen.classList.remove('opacity-50', 'pointer-events-none');
+        } else if (hasRange && !hasWhen) {
+            whenControls.forEach(el => { el.disabled = true; });
+            groupWhen.classList.add('opacity-50', 'pointer-events-none');
+            rangeControls.forEach(el => { el.disabled = false; });
+            groupRange.classList.remove('opacity-50', 'pointer-events-none');
+        } else {
+            whenControls.forEach(el => { el.disabled = false; });
+            rangeControls.forEach(el => { el.disabled = false; });
+            groupWhen.classList.remove('opacity-50', 'pointer-events-none');
+            groupRange.classList.remove('opacity-50', 'pointer-events-none');
+        }
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const initialDate = params.get('date') || getLocalTodayIso();
+    document.getElementById('saveDate').value = initialDate;
+
+    function getActiveSearchDate() {
+        return document.getElementById('saveDate').value || getLocalTodayIso();
+    }
+
+    function notifyParent(payload) {
+        if (window.parent && window.parent !== window) {
+            window.parent.postMessage(payload, '*');
+        }
+    }
+
+    function isSev(trip) {
+        const line = trip.line || {};
+        if (line.mode === 'bus' || line.product === 'bus') return true;
+        if (/\b(SEV|Ersatz|Bus)\b/i.test(String(line.name || '')) || /\b(SEV|Bus)\b/i.test(String(line.productName || ''))) return true;
+        if (Array.isArray(trip.remarks)) {
+            return trip.remarks.some(r => /(schienenersatzverkehr|\bsev\b|ersatzbus)/i.test(`${r.summary || ''} ${r.text || ''}`));
+        }
+        return false;
+    }
+
+    function extractFahrtNr(trip) {
+        const line = trip.line || {};
+        return (line.fahrtNr && String(line.fahrtNr).trim()) ? String(line.fahrtNr).trim() : '';
+    }
+
+    function extractTrainNumber(trip) {
+        const queryClean = String(lastExecutedQuery || '').trim();
+        if (/^\d{3,6}$/.test(queryClean)) return queryClean;
+        const digitsFromQuery = queryClean.match(/\b\d{3,6}\b/);
+        if (digitsFromQuery) return digitsFromQuery[0];
+
+        const line = trip.line || {};
+        if (line.fahrtNr && String(line.fahrtNr).trim()) return String(line.fahrtNr).trim();
+        const digits = String(line.name || '').match(/\d{3,6}/);
+        if (digits) return digits[0];
+        return String(line.name || '').trim();
+    }
+
+    function parseTripViewData(trip) {
+        const line = trip.line || {};
+        const sev = isSev(trip);
+        const mode = line.mode || line.product || (sev ? 'bus' : 'train');
+        const rawStops = Array.isArray(trip.stopovers) ? trip.stopovers : [];
+
+        const firstStop = rawStops[0] || {};
+        const lastStop = rawStops[rawStops.length - 1] || {};
+
+        const origStopObj = firstStop.stop || trip.origin || null;
+        const destStopObj = lastStop.stop || trip.destination || null;
+
+        const origName = shortStationName(origStopObj?.name);
+        const destName = shortStationName(destStopObj?.name);
+        const originPL100 = resolveRl100(origStopObj, origName);
+        const destPL100 = resolveRl100(destStopObj, destName);
+
+        const depIso = firstStop.departure || firstStop.plannedDeparture || trip.departure || trip.plannedDeparture || '';
+        const arrIso = lastStop.arrival || lastStop.plannedArrival || trip.arrival || trip.plannedArrival || '';
+
+        const depDate = datePartFromIso(depIso) || getLocalTodayIso();
+        const arrDate = datePartFromIso(arrIso) || depDate;
+
+        const depTime = hhmmFromIso(depIso) || '--:--';
+        const arrTime = hhmmFromIso(arrIso) || '--:--';
+
+        const fahrtNr = extractFahrtNr(trip);
+        const trainNr = extractTrainNumber(trip);
+        const rawLineName = String(line.name || '').trim();
+        const lineName = rawLineName || (sev ? `Bus ${trainNr}` : `NEB ${trainNr}`);
+
+        const parsedStops = parseStopoversList(rawStops, depDate);
+        if (parsedStops.length > 0) {
+            if (!parsedStops[0].depIso && depIso) {
+                parsedStops[0].depIso = depIso;
+                parsedStops[0].depTime = depTime !== '--:--' ? depTime : null;
+                parsedStops[0].date = datePartFromIso(depIso) || depDate;
+            }
+            const lastIdx = parsedStops.length - 1;
+            if (!parsedStops[lastIdx].arrIso && arrIso) {
+                parsedStops[lastIdx].arrIso = arrIso;
+                parsedStops[lastIdx].arrTime = arrTime !== '--:--' ? arrTime : null;
+                parsedStops[lastIdx].date = datePartFromIso(arrIso) || arrDate;
+            }
+        }
+
+        const rtAt = trip.realtimeDataUpdatedAt ?? null;
+
+        return {
+            tripId: trip.id ? String(trip.id) : '',
+            fahrtNr,
+            trainNr,
+            lineName,
+            headerLineName: lineName,
+            mode,
+            originId: resolveStopId(origStopObj, origName, originPL100),
+            origName,
+            originPL100,
+            destId: resolveStopId(destStopObj, destName, destPL100),
+            destName,
+            destPL100,
+            depDate,
+            arrDate,
+            depIso,
+            arrIso,
+            depTime: depTime !== '--:--' ? depTime : null,
+            arrTime: arrTime !== '--:--' ? arrTime : null,
+            sev,
+            isExtra: false,
+            stopCount: rawStops.length,
+            realtimeDataUpdatedAt: rtAt,
+            realtimeUpdatedIso: formatUnixTimestampIso(rtAt),
+            stopovers: parsedStops,
+            halteZeitstempel: parsedStops.length > 0 ? Date.now() : 0,
+            boardIndex: null,
+            alightIndex: null
+        };
+    }
+
+    function getEffectiveLegData(v) {
+        const stops = Array.isArray(v.stopovers) ? v.stopovers : [];
+        const hasBoard = typeof v.boardIndex === 'number' && stops[v.boardIndex];
+        const hasAlight = typeof v.alightIndex === 'number' && stops[v.alightIndex];
+
+        const boardStop = hasBoard ? stops[v.boardIndex] : null;
+        const alightStop = hasAlight ? stops[v.alightIndex] : null;
+
+        const effOrigName = boardStop ? boardStop.name : v.origName;
+        const effOrigPL100 = boardStop ? (boardStop.pl100 || resolveRl100(null, boardStop.name)) : v.originPL100;
+        const effOrigId = boardStop
+            ? (boardStop.stopId || resolveStopId(null, boardStop.name, effOrigPL100))
+            : (v.originId || resolveStopId(null, v.origName, v.originPL100));
+        const effDepTime = boardStop ? (boardStop.depTime || boardStop.arrTime || v.depTime) : v.depTime;
+        const effDepDate = boardStop ? (boardStop.date || v.depDate) : v.depDate;
+        const effDepIso = boardStop ? (boardStop.depIso || boardStop.arrIso || v.depIso) : v.depIso;
+
+        const effDestName = alightStop ? alightStop.name : v.destName;
+        const effDestPL100 = alightStop ? (alightStop.pl100 || resolveRl100(null, alightStop.name)) : v.destPL100;
+        const effDestId = alightStop
+            ? (alightStop.stopId || resolveStopId(null, alightStop.name, effDestPL100))
+            : (v.destId || resolveStopId(null, v.destName, v.destPL100));
+        const effArrTime = alightStop ? (alightStop.arrTime || alightStop.depTime || v.arrTime) : v.arrTime;
+        const effArrDate = alightStop ? (alightStop.date || v.arrDate) : v.arrDate;
+        const effArrIso = alightStop ? (alightStop.arrIso || alightStop.depIso || v.arrIso) : v.arrIso;
+
+        return {
+            hasBoard, hasAlight, boardStop, alightStop,
+            effOrigId, effOrigName, effOrigPL100, effDepTime, effDepDate, effDepIso,
+            effDestId, effDestName, effDestPL100, effArrTime, effArrDate, effArrIso
+        };
+    }
+
+    function buildStoredEndpoints(viewData, halteListe) {
+        const firstStop = halteListe.length > 0 ? halteListe[0] : null;
+        const lastStop = halteListe.length > 0 ? halteListe[halteListe.length - 1] : null;
+
+        const startObj = {
+            datum: firstStop?.date || viewData.depDate || '',
+            zeit: firstStop?.depTime || firstStop?.realDepTime || firstStop?.plannedDepTime || viewData.depTime || null,
+            zeitGeplant: firstStop?.plannedDepTime || firstStop?.depTime || viewData.depTime || null,
+            iso: firstStop?.depIso || viewData.depIso || '',
+            bahnhofId: firstStop?.stopId || viewData.originId || '',
+            bahnhof: firstStop?.name || viewData.origName || '?',
+            rl100: firstStop?.pl100 || viewData.originPL100 || ''
+        };
+
+        const zielObj = {
+            datum: lastStop?.date || viewData.arrDate || '',
+            zeit: lastStop?.arrTime || lastStop?.realArrTime || lastStop?.plannedArrTime || viewData.arrTime || null,
+            zeitGeplant: lastStop?.plannedArrTime || lastStop?.arrTime || viewData.arrTime || null,
+            iso: lastStop?.arrIso || viewData.arrIso || '',
+            bahnhofId: lastStop?.stopId || viewData.destId || '',
+            bahnhof: lastStop?.name || viewData.destName || '?',
+            rl100: lastStop?.pl100 || viewData.destPL100 || ''
+        };
+
+        return { startObj, zielObj };
+    }
+
+    function buildStoredAbschnitt(leg) {
+        if (!leg.boardStop && !leg.alightStop) return null;
+        return {
+            zu: leg.boardStop ? {
+                bahnhofId: leg.boardStop.stopId || leg.effOrigId || '',
+                bahnhof: leg.boardStop.name,
+                rl100: leg.boardStop.pl100 || '',
+                datum: leg.boardStop.date || leg.effDepDate,
+                abfahrtZeit: leg.boardStop.depTime,
+                ankunftZeit: leg.boardStop.arrTime
+            } : null,
+            ab: leg.alightStop ? {
+                bahnhofId: leg.alightStop.stopId || leg.effDestId || '',
+                bahnhof: leg.alightStop.name,
+                rl100: leg.alightStop.pl100 || '',
+                datum: leg.alightStop.date || leg.effArrDate,
+                ankunftZeit: leg.alightStop.arrTime,
+                abfahrtZeit: leg.alightStop.depTime
+            } : null
+        };
+    }
+
+    function buildStoredObject(viewData, customTrainNr, existingHalte, existingZeitstempel = null) {
+        const zugNr = String(customTrainNr || viewData.trainNr || '').trim();
+        const fahrtNr = String(viewData.fahrtNr || '').trim();
+        const linie = String(viewData.lineName || '').trim() ||
+            (viewData.sev ? `Bus ${zugNr}` : `NEB ${zugNr}`);
+        const leg = getEffectiveLegData(viewData);
+        const halteListe = Array.isArray(existingHalte) && existingHalte.length > 0
+            ? existingHalte
+            : (Array.isArray(viewData.stopovers) ? viewData.stopovers : []);
+
+        const { startObj, zielObj } = buildStoredEndpoints(viewData, halteListe);
+        const suche = buildSearchAnchor(fahrtNr, startObj, zielObj, startObj.zeitGeplant || startObj.zeit, zielObj.zeitGeplant || zielObj.zeit);
+
+        const zustieg = {
+            bahnhofId: leg.boardStop ? (leg.boardStop.stopId || leg.effOrigId || '') : startObj.bahnhofId,
+            bahnhof: leg.boardStop ? leg.boardStop.name : startObj.bahnhof,
+            zeit: leg.boardStop ? (leg.boardStop.depTime || leg.boardStop.arrTime || null) : startObj.zeit,
+            iso: leg.boardStop ? (leg.boardStop.depIso || leg.boardStop.arrIso || '') : startObj.iso
+        };
+
+        const abstieg = {
+            bahnhofId: leg.alightStop ? (leg.alightStop.stopId || leg.effDestId || '') : zielObj.bahnhofId,
+            bahnhof: leg.alightStop ? leg.alightStop.name : zielObj.bahnhof,
+            zeit: leg.alightStop ? (leg.alightStop.arrTime || leg.alightStop.depTime || null) : zielObj.zeit,
+            iso: leg.alightStop ? (leg.alightStop.arrIso || leg.alightStop.depIso || '') : zielObj.iso
+        };
+
+        const rtAt = viewData.realtimeDataUpdatedAt ?? null;
+        const tsBase = existingZeitstempel || viewData.zeitstempel || {};
+
+        return normalizeStoredTrain({
+            suche,
+            verbindung: {
+                zugNr,
+                fahrtNr,
+                linie,
+                modus: viewData.mode || (viewData.sev ? 'bus' : 'train'),
+                tripId: viewData.tripId || '',
+                istSev: Boolean(viewData.sev),
+                istZusatz: Boolean(viewData.isExtra),
+                anzahlHalte: Number(viewData.stopCount || halteListe.length || 0),
+                realtimeDataUpdatedAt: rtAt,
+                realtimeUpdatedIso: viewData.realtimeUpdatedIso || formatUnixTimestampIso(rtAt),
+                halte: halteListe,
+                abschnitt: buildStoredAbschnitt(leg)
+            },
+            start: startObj,
+            ziel: zielObj,
+            zustieg,
+            abstieg,
+            zeitstempel: {
+                erstellt: tsBase.erstellt || 0,
+                halte: viewData.halteZeitstempel || tsBase.halte || 0,
+                zustiege: tsBase.zustiege || 0,
+                abstiege: tsBase.abstiege || 0
+            }
+        });
+    }
+
+    function createSavedLegEditorState(rawItem, stopsData, dateStr) {
+        const n = normalizeStoredTrain(rawItem);
+        const v = n.verbindung;
+        const start = getStartObj(n);
+        const ziel = getGoalObj(n);
+        const stops = Array.isArray(stopsData) ? stopsData : [];
+
+        let boardIndex = null;
+        let alightIndex = null;
+
+        const zu = v.abschnitt?.zu || (n.zustieg?.bahnhof ? { bahnhof: n.zustieg.bahnhof, abfahrtZeit: n.zustieg.zeit } : null);
+        const ab = v.abschnitt?.ab || (n.abstieg?.bahnhof ? { bahnhof: n.abstieg.bahnhof, ankunftZeit: n.abstieg.zeit } : null);
+
+        if (zu?.bahnhof) {
+            const idx = stops.findIndex(s => s.name === zu.bahnhof && (!zu.abfahrtZeit || s.depTime === zu.abfahrtZeit));
+            if (idx !== -1 && !(idx === 0 && !v.abschnitt?.zu)) boardIndex = idx;
+        }
+        if (ab?.bahnhof) {
+            const idx = stops.findIndex(s => s.name === ab.bahnhof && (!ab.ankunftZeit || s.arrTime === ab.ankunftZeit));
+            if (idx !== -1 && !(idx === stops.length - 1 && !v.abschnitt?.ab)) alightIndex = idx;
+        }
+
+        return {
+            tripId: v.tripId || '',
+            fahrtNr: v.fahrtNr || '',
+            trainNr: v.zugNr,
+            lineName: v.linie || '',
+            mode: v.modus || (v.istSev ? 'bus' : 'train'),
+            originId: start.bahnhofId || resolveStopId(null, start.bahnhof, start.rl100),
+            origName: start.bahnhof || '?',
+            originPL100: start.rl100 || '',
+            destId: ziel.bahnhofId || '',
+            destName: ziel.bahnhof || '?',
+            destPL100: ziel.rl100 || '',
+            depDate: start.datum || dateStr,
+            arrDate: ziel.datum || start.datum || dateStr,
+            depIso: start.iso || '',
+            arrIso: ziel.iso || '',
+            depTime: start.zeit || null,
+            arrTime: ziel.zeit || null,
+            sev: Boolean(v.istSev),
+            isExtra: Boolean(v.istZusatz),
+            stopCount: stops.length || v.anzahlHalte || 0,
+            realtimeDataUpdatedAt: v.realtimeDataUpdatedAt ?? null,
+            realtimeUpdatedIso: v.realtimeUpdatedIso || '',
+            zeitstempel: n.zeitstempel,
+            halteZeitstempel: n.zeitstempel?.halte || 0,
+            stopovers: stops,
+            boardIndex,
+            alightIndex
+        };
+    }
+
+    function renderSavedList() {
+        const dateStr = getActiveSearchDate();
+        document.getElementById('savedDateBadge').textContent = dateStr;
+
+        const dayMap = getDayMap(dateStr);
+        const entries = Object.entries(dayMap);
+
+        document.getElementById('savedCount').textContent = entries.length;
+        const container = document.getElementById('savedList');
+        container.innerHTML = '';
+
+        if (entries.length === 0) {
+            container.innerHTML = '<div class="py-3 text-slate-400">Noch keine Züge für dieses Datum gespeichert.</div>';
+            return;
+        }
+
+        entries.forEach(([trainKey, rawNorm], idx) => {
+            const norm = normalizeStoredTrain(rawNorm);
+            const v = norm.verbindung;
+            const start = getStartObj(norm);
+            const ziel = getGoalObj(norm);
+            const hasLeg = Boolean(v.abschnitt && (v.abschnitt.zu || v.abschnitt.ab));
+            const isExtra = Boolean(v.istZusatz);
+            const extraDimClass = isExtra ? 'opacity-55 hover:opacity-85' : '';
+
+            const row = document.createElement('div');
+            row.className = `bg-slate-950/85 border border-indigo-400/25 rounded-lg p-2.5 space-y-2 transition ${extraDimClass}`;
+            row.innerHTML = `
+                <div class="flex items-start justify-between gap-2.5">
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-cyan-300 font-bold text-xs">${v.linie || ''}</span>
+                            <span class="text-white font-bold text-xs">${v.zugNr}</span>
+                            ${v.fahrtNr ? `<span class="text-slate-400 text-[10px]">(#${v.fahrtNr})</span>` : ''}
+                            <span class="text-[10px] text-indigo-300/80 bg-indigo-950/70 border border-indigo-500/25 px-1.5 py-0.2 rounded">${trainKey}</span>
+                            ${v.istSev ? '<span class="px-1.5 py-0.5 rounded bg-purple-900/70 border border-purple-700 text-purple-200 text-[10px]">SEV</span>' : ''}
+                            ${hasLeg ? '<span class="px-1.5 py-0.5 rounded bg-cyan-950/90 border border-cyan-700/70 text-cyan-300 text-[10px]">Abschnitt</span>' : ''}
+                            ${isExtra ? '<span class="px-1.5 py-0.5 rounded bg-amber-950/80 border border-amber-700/60 text-amber-300 text-[10px]">Zusatz</span>' : ''}
+                        </div>
+
+                        <div class="flex items-stretch gap-2">
+                            <div class="flex flex-col items-center py-1 shrink-0" aria-hidden="true">
+                                <span class="w-2 h-2 rounded-full border-2 border-cyan-400 bg-slate-950 shrink-0"></span>
+                                <span class="w-0.5 flex-1 bg-slate-600 my-0.5"></span>
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                            </div>
+                            <div class="flex-1 min-w-0 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5">
+                                <span class="text-cyan-400 font-bold tabular-nums whitespace-nowrap">${start.zeit || '--:--'}</span>
+                                <span class="text-slate-200 break-words">${start.bahnhof || '?'}${start.rl100 ? ` <span class="text-slate-500">(${start.rl100})</span>` : ''}</span>
+
+                                <span class="text-emerald-400 font-bold tabular-nums whitespace-nowrap">${ziel.zeit || '--:--'}</span>
+                                <span class="text-slate-200 break-words">${ziel.bahnhof || '?'}${ziel.rl100 ? ` <span class="text-slate-500">(${ziel.rl100})</span>` : ''}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-1 shrink-0">
+                        <div class="flex flex-col gap-1">
+                            <button type="button"
+                                    class="move-up-btn w-6 h-5 flex items-center justify-center bg-slate-800/90 hover:bg-indigo-700 disabled:opacity-30 border border-slate-700 text-slate-200 rounded text-[10px] transition"
+                                    ${idx === 0 ? 'disabled' : ''} title="Nach oben verschieben">↑</button>
+                            <button type="button"
+                                    class="move-down-btn w-6 h-5 flex items-center justify-center bg-slate-800/90 hover:bg-indigo-700 disabled:opacity-30 border border-slate-700 text-slate-200 rounded text-[10px] transition"
+                                    ${idx === entries.length - 1 ? 'disabled' : ''} title="Nach unten verschieben">↓</button>
+                        </div>
+
+                        <div class="flex flex-col gap-1">
+                            <button type="button"
+                                    class="select-btn w-7 h-7 flex items-center justify-center bg-slate-800 hover:bg-blue-600 border border-slate-700 text-slate-200 hover:text-white rounded text-xs transition"
+                                    title="Zugverlauf & Anschlüsse öffnen">↵</button>
+                            <button type="button"
+                                    class="delete-btn w-7 h-7 flex items-center justify-center bg-rose-950/70 hover:bg-rose-700 border border-rose-800/70 text-rose-200 rounded text-xs transition"
+                                    title="Aus Liste löschen">✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80">
+                    <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-300 select-none">
+                        <input type="checkbox" class="saved-extra-cb rounded bg-slate-950 border-slate-700 accent-amber-400" ${isExtra ? 'checked' : ''}>
+                        <span>Zusatz</span>
+                    </label>
+                    <button type="button"
+                            class="saved-stops-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[11px] px-2.5 py-1 rounded transition">
+                        Halte
+                    </button>
+                </div>
+
+                <div class="saved-stops-panel hidden bg-slate-900/95 border border-slate-800 rounded-lg px-2 py-2 text-xs font-mono max-h-80 overflow-y-auto"></div>
+            `;
+
+            row.querySelector('.move-up-btn').onclick = () => {
+                moveTrainRecord(dateStr, idx, -1);
+                renderSavedList();
+            };
+            row.querySelector('.move-down-btn').onclick = () => {
+                moveTrainRecord(dateStr, idx, 1);
+                renderSavedList();
+            };
+            row.querySelector('.saved-extra-cb').onchange = (e) => {
+                const updated = normalizeStoredTrain(getDayMap(dateStr)[trainKey] || norm);
+                updated.verbindung.istZusatz = e.target.checked;
+                saveTrainRecord(dateStr, updated, trainKey);
+                renderSavedList();
+            };
+
+            row.querySelector('.select-btn').onclick = () => {
+                notifyParent({
+                    type: 'NEB_SAVE_TRAIN',
+                    date: dateStr,
+                    key: trainKey,
+                    trainsMap: getDayMap(dateStr),
+                    train: getDayMap(dateStr)[trainKey] || norm,
+                    openInMain: true
+                });
+            };
+
+            row.querySelector('.delete-btn').onclick = () => {
+                const res = deleteTrainRecord(dateStr, trainKey);
+                renderSavedList();
+                notifyParent({
+                    type: 'NEB_DELETE_TRAIN',
+                    date: dateStr,
+                    key: trainKey,
+                    trainsMap: res.dayMap,
+                    num: v.zugNr,
+                    fahrtNr: v.fahrtNr
+                });
+            };
+
+            const stopsBtn = row.querySelector('.saved-stops-btn');
+            const stopsPanel = row.querySelector('.saved-stops-panel');
+            let editorState = null;
+            let currentKey = trainKey;
+
+            function bindSavedStopsEvents() {
+                stopsPanel.querySelectorAll('button[data-leg-action]').forEach(btn => {
+                    btn.onclick = () => {
+                        if (!editorState) return;
+                        const action = btn.getAttribute('data-leg-action');
+                        let touchZustiege = false;
+                        let touchAbstiege = false;
+
+                        if (action === 'clear') {
+                            editorState.boardIndex = null;
+                            editorState.alightIndex = null;
+                            touchZustiege = true;
+                            touchAbstiege = true;
+                        } else {
+                            const stopIdx = Number(btn.getAttribute('data-stop-idx'));
+                            if (action === 'board') {
+                                editorState.boardIndex = editorState.boardIndex === stopIdx ? null : stopIdx;
+                                touchZustiege = true;
+                            } else if (action === 'alight') {
+                                editorState.alightIndex = editorState.alightIndex === stopIdx ? null : stopIdx;
+                                touchAbstiege = true;
+                            }
+                        }
+
+                        const latestStored = getDayMap(dateStr)[currentKey] || norm;
+                        const updatedObj = buildStoredObject(editorState, v.zugNr, editorState.stopovers, latestStored.zeitstempel);
+                        const saved = saveTrainRecord(dateStr, updatedObj, currentKey, {
+                            touchZustiege,
+                            touchAbstiege
+                        });
+                        currentKey = saved.key;
+                        renderSavedList();
+                        notifyParent({
+                            type: 'NEB_SAVE_TRAIN',
+                            date: dateStr,
+                            key: currentKey,
+                            trainsMap: saved.dayMap,
+                            train: saved.train,
+                            openInMain: false
+                        });
+                    };
+                });
+            }
+
+            async function openOrRefreshSavedStops(forceRefresh = false) {
+                stopsBtn.disabled = true;
+                stopsBtn.textContent = 'Lade…';
+                try {
+                    const lang = document.getElementById('advancedForm')?.elements?.language?.value || 'de';
+                    const latestNorm = getDayMap(dateStr)[currentKey] || norm;
+                    const result = await loadStopoversForTrain(dateStr, currentKey, latestNorm, lang, forceRefresh);
+
+                    const refreshedNorm = getDayMap(dateStr)[currentKey] || latestNorm;
+                    editorState = createSavedLegEditorState(refreshedNorm, result.stopovers, dateStr);
+                    editorState.realtimeDataUpdatedAt = result.realtimeDataUpdatedAt;
+                    editorState.halteZeitstempel = result.halteZeitstempel || refreshedNorm.zeitstempel?.halte || 0;
+
+                    const rtHeader = `
+                        <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-800 text-[10px] text-slate-400">
+                            <span>${formatRealtimeAge(result.realtimeDataUpdatedAt)}</span>
+                            <button type="button" class="refresh-stops-btn bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 px-2 py-0.5 rounded transition">
+                                ↻ Aktualisieren
+                            </button>
+                        </div>
+                    `;
+
+                    stopsPanel.innerHTML = rtHeader + renderStopoversHtml(editorState);
+                    stopsPanel.querySelector('.refresh-stops-btn').onclick = () => openOrRefreshSavedStops(true);
+                    bindSavedStopsEvents();
+                    stopsPanel.classList.remove('hidden');
+                    stopsBtn.textContent = 'Halte ▲';
+                } catch (err) {
+                    console.error(err);
+                    stopsPanel.innerHTML = `<div class="text-rose-400">Fehler beim Laden der Halte: ${err.message}</div>`;
+                    stopsPanel.classList.remove('hidden');
+                    stopsBtn.textContent = 'Halte';
+                } finally {
+                    stopsBtn.disabled = false;
+                }
+            }
+
+            stopsBtn.onclick = () => {
+                const isOpen = !stopsPanel.classList.contains('hidden');
+                if (isOpen) {
+                    stopsPanel.classList.add('hidden');
+                    stopsBtn.textContent = 'Halte';
+                    return;
+                }
+                openOrRefreshSavedStops(false);
+            };
+
+            container.appendChild(row);
+        });
+    }
+
+    function sortByDateAndTime(a, b) {
+        const keyA = a.depIso || `${a.depDate}T${a.depTime || '99:99'}`;
+        const keyB = b.depIso || `${b.depDate}T${b.depTime || '99:99'}`;
+        return keyA.localeCompare(keyB);
+    }
+
+    function renderSummaryBoxHtml(v) {
+        const leg = getEffectiveLegData(v);
+        return `
+            <div class="flex flex-col items-center py-1 shrink-0" aria-hidden="true">
+                <span class="w-2.5 h-2.5 rounded-full border-2 border-cyan-400 bg-slate-950 shrink-0"></span>
+                <span class="w-0.5 flex-1 bg-slate-600 my-0.5"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+            </div>
+
+            <div class="flex-1 min-w-0 grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1">
+                <span class="text-amber-300 tabular-nums whitespace-nowrap">${leg.effDepDate}</span>
+                <span class="text-cyan-400 font-bold tabular-nums whitespace-nowrap">${leg.effDepTime || '--:--'}</span>
+                <span class="text-white break-words">${leg.effOrigName}${leg.hasBoard ? ' <span class="text-[10px] text-cyan-300">(Zu)</span>' : ''}</span>
+
+                <span class="text-amber-300 tabular-nums whitespace-nowrap">${leg.effArrDate}</span>
+                <span class="text-emerald-400 font-bold tabular-nums whitespace-nowrap">${leg.effArrTime || '--:--'}</span>
+                <span class="text-white break-words">${leg.effDestName}${leg.hasAlight ? ' <span class="text-[10px] text-emerald-300">(Ab)</span>' : ''}</span>
+            </div>
+        `;
+    }
+
+    function renderStopoversHtml(v) {
+        const stopovers = Array.isArray(v.stopovers) ? v.stopovers : [];
+        if (stopovers.length === 0) {
+            return '<div class="text-slate-500 py-1">Keine Zwischenhalte vorhanden.</div>';
+        }
+
+        const hasBoard = typeof v.boardIndex === 'number';
+        const hasAlight = typeof v.alightIndex === 'number';
+        const minIdx = hasBoard ? v.boardIndex : 0;
+        const maxIdx = hasAlight ? v.alightIndex : stopovers.length - 1;
+
+        const rowsHtml = stopovers.map((st, index) => {
+            const isFirst = index === 0;
+            const isLast = index === stopovers.length - 1;
+            const isBoard = v.boardIndex === index;
+            const isAlight = v.alightIndex === index;
+            const inSelectedLeg = (hasBoard || hasAlight) && index >= minIdx && index <= maxIdx;
+
+            const arrText = st.arrTime ? `<span class="text-slate-400">an ${st.arrTime}</span>` : '';
+            const depText = st.depTime ? `<span class="text-cyan-300 font-bold">ab ${st.depTime}</span>` : '';
+
+            let timesBlock = '';
+            if (isFirst) {
+                timesBlock = `<div class="leading-tight">${depText || '<span class="text-slate-500">ab --:--</span>'}</div>`;
+            } else if (isLast) {
+                timesBlock = `<div class="leading-tight">${arrText || '<span class="text-slate-500">an --:--</span>'}</div>`;
+            } else {
+                timesBlock = `
+                    <div class="leading-tight space-y-0.5">
+                        <div>${arrText || '<span class="text-slate-600">an --:--</span>'}</div>
+                        <div>${depText || '<span class="text-slate-600">ab --:--</span>'}</div>
+                    </div>
+                `;
+            }
+
+            const dotClass = isBoard
+                ? 'w-2.5 h-2.5 rounded-full border-2 border-cyan-400 bg-cyan-950'
+                : (isAlight
+                    ? 'w-2.5 h-2.5 rounded-full bg-emerald-400'
+                    : (isFirst
+                        ? 'w-2 h-2 rounded-full border-2 border-cyan-400 bg-slate-950'
+                        : (isLast ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-1.5 h-1.5 rounded-full bg-slate-500')));
+
+            const rowHighlight = isBoard
+                ? 'bg-cyan-950/50 border-cyan-700/70'
+                : (isAlight
+                    ? 'bg-emerald-950/50 border-emerald-700/70'
+                    : (inSelectedLeg
+                        ? 'bg-slate-900/90 border-slate-700/80'
+                        : 'bg-slate-950/40 border-transparent'));
+
+            const boardBtnClass = isBoard
+                ? 'bg-cyan-500 text-slate-950 border-cyan-400 font-bold'
+                : 'bg-slate-900 hover:bg-cyan-950 text-cyan-300 border-slate-700';
+
+            const alightBtnClass = isAlight
+                ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-bold'
+                : 'bg-slate-900 hover:bg-emerald-950 text-emerald-300 border-slate-700';
+
+            return `
+                <div class="grid grid-cols-[0.9rem_4.3rem_minmax(0,1fr)_auto] items-center gap-x-2 py-1 px-1.5 rounded border ${rowHighlight} transition">
+                    <span class="flex items-center justify-center shrink-0">
+                        <span class="${dotClass}"></span>
+                    </span>
+                    <div class="tabular-nums whitespace-nowrap text-[11px]">${timesBlock}</div>
+                    <div class="min-w-0 break-words text-xs ${isBoard ? 'text-cyan-200 font-bold' : (isAlight ? 'text-emerald-200 font-bold' : 'text-slate-200')}">
+                        ${st.name}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-leg-action="board" data-stop-idx="${index}"
+                                class="px-1.5 py-0.5 rounded border text-[10px] transition ${boardBtnClass}"
+                                title="Hier zusteigen">Zu</button>
+                        <button type="button" data-leg-action="alight" data-stop-idx="${index}"
+                                class="px-1.5 py-0.5 rounded border text-[10px] transition ${alightBtnClass}"
+                                title="Hier aussteigen">Ab</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        const footerBar = (hasBoard || hasAlight) ? `
+            <div class="flex items-center justify-between gap-2 pt-1.5 mt-1 border-t border-slate-800 text-[10px] text-slate-400">
+                <span>
+                    ${hasBoard ? `Zu: <strong class="text-cyan-300">${stopovers[v.boardIndex].name}</strong>` : 'Zu: Start'}
+                    ·
+                    ${hasAlight ? `Ab: <strong class="text-emerald-300">${stopovers[v.alightIndex].name}</strong>` : 'Ab: Ziel'}
+                </span>
+                <button type="button" data-leg-action="clear"
+                        class="text-rose-300 hover:text-rose-200 underline">Auswahl zurücksetzen</button>
+            </div>
+        ` : '';
+
+        return `<div class="space-y-1">${rowsHtml}${footerBar}</div>`;
+    }
+
+    function renderTripCards(trips) {
+        const resultsEl = document.getElementById('resultsList');
+        resultsEl.innerHTML = '';
+
+        const parsed = trips
+            .map(trip => ({ raw: trip, view: parseTripViewData(trip) }))
+            .sort((a, b) => sortByDateAndTime(a.view, b.view));
+
+        const maxVisible = getSettings().trips.maxVisibleResults;
+
+        for (const { view: v } of parsed.slice(0, maxVisible)) {
+            let loadedDetail = false;
+
+            const card = document.createElement('div');
+            card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2.5';
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-mono font-bold text-sm text-white">${v.headerLineName}</span>
+                        <span class="font-mono text-xs text-slate-400">Nr. ${v.trainNr || '—'}${v.fahrtNr ? ` · fahrtNr ${v.fahrtNr}` : ''}</span>
+                        <span class="px-2 py-0.5 rounded bg-amber-950/80 border border-amber-700/70 text-amber-300 text-[11px] font-mono">${v.depDate}</span>
+                        ${v.sev ? '<span class="px-1.5 py-0.5 rounded bg-purple-900/70 border border-purple-700 text-purple-200 text-[10px] font-mono">SEV</span>' : ''}
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <label class="flex items-center gap-1.5 cursor-pointer text-xs font-mono text-amber-200 select-none"
+                               title="Als Zusatzverbindung markieren (z.B. beim Warten auf SEV)">
+                            <input type="checkbox" class="extra-cb rounded bg-slate-950 border-slate-700 accent-amber-400">
+                            <span>Zusatz</span>
+                        </label>
+                        <span class="stops-count-label text-[11px] font-mono text-slate-500">${v.stopCount} Halte</span>
+                    </div>
+                </div>
+
+                <div class="summary-box bg-slate-950/80 border border-slate-800/80 rounded-lg px-2.5 py-2 text-xs font-mono flex items-stretch gap-2">
+                    ${renderSummaryBoxHtml(v)}
+                </div>
+
+                <div class="stopovers-panel hidden bg-slate-950/90 border border-slate-800 rounded-lg px-2 py-2 text-xs font-mono max-h-80 overflow-y-auto"></div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 text-xs font-mono text-slate-400 flex-1 min-w-0">
+                        <span>Zug-Nr.:</span>
+                        <input type="text" value="${v.trainNr}"
+                               class="train-nr-input bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded px-2.5 py-1 text-xs font-mono text-white w-24">
+                    </label>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" class="expand-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-semibold text-xs px-2.5 py-1.5 rounded-lg transition"
+                                title="Streckenfahrplan über Bahnhof, Abfahrtszeit & fahrtNr laden">
+                            Halte
+                        </button>
+                        <button type="button" class="save-btn bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-3 py-1.5 rounded-lg transition">
+                            + Speichern
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const extraCb = card.querySelector('.extra-cb');
+            const nrInput = card.querySelector('.train-nr-input');
+            const expandBtn = card.querySelector('.expand-btn');
+            const saveBtn = card.querySelector('.save-btn');
+            const stopsPanel = card.querySelector('.stopovers-panel');
+            const stopsCountEl = card.querySelector('.stops-count-label');
+            const summaryBox = card.querySelector('.summary-box');
+
+            extraCb.onchange = () => {
+                v.isExtra = extraCb.checked;
+            };
+
+            function bindStopoverActions() {
+                stopsPanel.querySelectorAll('button[data-leg-action]').forEach(btn => {
+                    btn.onclick = () => {
+                        const action = btn.getAttribute('data-leg-action');
+                        if (action === 'clear') {
+                            v.boardIndex = null;
+                            v.alightIndex = null;
+                        } else {
+                            const idx = Number(btn.getAttribute('data-stop-idx'));
+                            if (action === 'board') {
+                                v.boardIndex = v.boardIndex === idx ? null : idx;
+                            } else if (action === 'alight') {
+                                v.alightIndex = v.alightIndex === idx ? null : idx;
+                            }
+                        }
+                        summaryBox.innerHTML = renderSummaryBoxHtml(v);
+                        renderCardStopsPanel();
+                    };
+                });
+            }
+
+            function renderCardStopsPanel() {
+                const rtHeader = `
+                    <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-slate-800 text-[10px] text-slate-400">
+                        <span>${formatRealtimeAge(v.realtimeDataUpdatedAt)}</span>
+                        <button type="button" class="refresh-card-stops-btn bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 px-2 py-0.5 rounded transition">
+                            ↻ Aktualisieren
+                        </button>
+                    </div>
+                `;
+                stopsPanel.innerHTML = rtHeader + renderStopoversHtml(v);
+                stopsPanel.querySelector('.refresh-card-stops-btn').onclick = () => loadOrRefreshCardStops(true);
+                bindStopoverActions();
+            }
+
+            async function loadOrRefreshCardStops(forceRefresh = false) {
+                expandBtn.disabled = true;
+                expandBtn.textContent = 'Lade…';
+                try {
+                    const targetDate = v.depDate || getActiveSearchDate();
+                    const lang = document.getElementById('advancedForm')?.elements?.language?.value || 'de';
+                    const tempStored = buildStoredObject(v, nrInput.value.trim() || v.trainNr, []);
+                    const result = await loadStopoversForTrain(targetDate, null, tempStored, lang, forceRefresh);
+
+                    v.stopovers = result.stopovers;
+                    v.stopCount = result.stopovers.length;
+                    v.realtimeDataUpdatedAt = result.realtimeDataUpdatedAt;
+                    v.realtimeUpdatedIso = result.realtimeUpdatedIso;
+                    v.halteZeitstempel = result.halteZeitstempel || Date.now();
+                    loadedDetail = true;
+
+                    stopsCountEl.textContent = `${v.stopCount} Halte`;
+                    summaryBox.innerHTML = renderSummaryBoxHtml(v);
+                    renderCardStopsPanel();
+                    stopsPanel.classList.remove('hidden');
+                    expandBtn.textContent = 'Halte ▲';
+                } catch (err) {
+                    console.error(err);
+                    stopsPanel.innerHTML = `<div class="text-rose-400">Fehler beim Laden der Halte: ${err.message}</div>`;
+                    stopsPanel.classList.remove('hidden');
+                    expandBtn.textContent = 'Halte';
+                } finally {
+                    expandBtn.disabled = false;
+                }
+            }
+
+            expandBtn.onclick = () => {
+                const isOpen = !stopsPanel.classList.contains('hidden');
+                if (isOpen) {
+                    stopsPanel.classList.add('hidden');
+                    expandBtn.textContent = 'Halte';
+                    return;
+                }
+                if (loadedDetail && v.stopovers.length > 0) {
+                    renderCardStopsPanel();
+                    stopsPanel.classList.remove('hidden');
+                    expandBtn.textContent = 'Halte ▲';
+                    return;
+                }
+                loadOrRefreshCardStops(false);
+            };
+
+            saveBtn.onclick = () => {
+                const chosenNr = nrInput.value.trim();
+                if (!chosenNr) {
+                    nrInput.focus();
+                    return;
+                }
+                v.isExtra = extraCb.checked;
+                const targetDate = getActiveSearchDate();
+                const storedObj = buildStoredObject(v, chosenNr, v.stopovers);
+                const saved = saveTrainRecord(targetDate, storedObj, null, {
+                    isInitialCreate: true,
+                    touchHalte: Boolean(v.stopovers && v.stopovers.length > 0),
+                    touchZustiege: true,
+                    touchAbstiege: true
+                });
+                renderSavedList();
+
+                notifyParent({
+                    type: 'NEB_SAVE_TRAIN',
+                    date: targetDate,
+                    key: saved.key,
+                    trainsMap: saved.dayMap,
+                    train: saved.train,
+                    openInMain: false
+                });
+
+                saveBtn.textContent = `✓ (${saved.key})`;
+                saveBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                saveBtn.classList.add('bg-slate-700');
+            };
+
+            resultsEl.appendChild(card);
+        }
+    }
+
+    async function runTripsQuery(queryParams, labelText) {
+        const statusBox = document.getElementById('statusBox');
+        const resultsEl = document.getElementById('resultsList');
+        resultsEl.innerHTML = '';
+        statusBox.textContent = labelText || 'Lade Fahrten…';
+
+        try {
+            const trips = await fetchTrips(queryParams);
+            if (trips.length === 0) {
+                statusBox.textContent = 'Keine Fahrten gefunden.';
+                return;
+            }
+            statusBox.textContent = `${trips.length} Fahrt(en) gefunden (sortiert nach Datum/Zeit).`;
+            renderTripCards(trips);
+        } catch (err) {
+            console.error(err);
+            statusBox.textContent = `Fehler bei der Abfrage: ${err.message}`;
+        }
+    }
+
+    function updatePreviewUrl() {
+        document.getElementById('previewUrlBox').textContent = buildTripsUrl(readFormParamsObject());
+    }
+
+    document.getElementById('searchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = document.getElementById('searchQuery').value.trim();
+        if (!q) return;
+
+        lastExecutedQuery = q;
+        const saveDateVal = getActiveSearchDate();
+        document.getElementById('advancedForm').elements.query.value = q;
+
+        if (document.getElementById('autoUseSaveDateRange').checked && saveDateVal) {
+            applySaveDateRangeToInputs(saveDateVal);
+            saveApiParamsToStorage();
+        }
+
+        const qp = readFormParamsObject(q);
+        runTripsQuery(qp, `Suche nach „${q}“${saveDateVal ? ` für ${saveDateVal}` : ''}…`);
+    });
+
+    document.getElementById('saveDate').addEventListener('change', () => {
+        renderSavedList();
+    });
+
+    const advModal = document.getElementById('advancedModal');
+    document.getElementById('openAdvancedBtn').addEventListener('click', () => {
+        const advForm = document.getElementById('advancedForm');
+        const mainQ = document.getElementById('searchQuery').value.trim();
+        if (mainQ) advForm.elements.query.value = mainQ;
+        if (advForm.elements.onlyCurrentlyRunning) {
+            advForm.elements.onlyCurrentlyRunning.checked = quickOnlyCurEl.checked;
+        }
+        updateTimeGroupLock();
+        updatePreviewUrl();
+        advModal.classList.remove('hidden');
+    });
+
+    document.getElementById('fillFromSaveDateBtn').addEventListener('click', () => {
+        const d = getActiveSearchDate();
+        applySaveDateRangeToInputs(d);
+        updatePreviewUrl();
+        saveApiParamsToStorage();
+    });
+
+    document.getElementById('resetDefaultsBtn').addEventListener('click', async () => {
+        localStorage.removeItem(PARAM_STORAGE_KEY);
+        await loadInitialApiParams(true);
+    });
+
+    document.getElementById('closeAdvancedBtn').addEventListener('click', () => advModal.classList.add('hidden'));
+    document.getElementById('cancelAdvancedBtn').addEventListener('click', () => advModal.classList.add('hidden'));
+
+    document.getElementById('advancedForm').addEventListener('input', () => {
+        const advForm = document.getElementById('advancedForm');
+        if (advForm.elements.onlyCurrentlyRunning) {
+            quickOnlyCurEl.checked = advForm.elements.onlyCurrentlyRunning.checked;
+        }
+        updateTimeGroupLock();
+        updatePreviewUrl();
+        saveApiParamsToStorage();
+    });
+    document.getElementById('advancedForm').addEventListener('change', () => {
+        const advForm = document.getElementById('advancedForm');
+        if (advForm.elements.onlyCurrentlyRunning) {
+            quickOnlyCurEl.checked = advForm.elements.onlyCurrentlyRunning.checked;
+        }
+        updateTimeGroupLock();
+        updatePreviewUrl();
+        saveApiParamsToStorage();
+    });
+
+    document.getElementById('advancedForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveApiParamsToStorage();
+        const qp = readFormParamsObject();
+        if (qp.query) {
+            lastExecutedQuery = qp.query;
+            document.getElementById('searchQuery').value = qp.query;
+        }
+        advModal.classList.add('hidden');
+        runTripsQuery(qp, 'Führe benutzerdefinierte /trips-Abfrage aus…');
+    });
+
+    loadSettings().finally(() => {
+        purgeOldDays();
+        loadStopsDb().finally(() => {
+            loadInitialApiParams(false);
+            renderSavedList();
+        });
+    });
+</script>
+</body>
+</html>

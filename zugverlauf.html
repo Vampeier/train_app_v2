@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%86%3C/text%3E%3C/svg%3E">
+    <title>Zugverlauf &amp; Anschlüsse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans pb-8">
+
+    <!-- Kopfzeile -->
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 py-2.5 shadow-lg">
+        <div class="max-w-3xl mx-auto space-y-2">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="headerTitle" class="font-mono font-bold text-sm text-cyan-300 break-words">Zugverlauf</span>
+                    <span id="headerSevBadge" class="hidden font-mono text-[10px] px-1.5 py-0.5 rounded bg-purple-900/70 border border-purple-700 text-purple-200 shrink-0">SEV</span>
+                </div>
+
+                <button type="button" id="reloadTripBtn"
+                        class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-mono text-xs px-2.5 py-1 rounded-lg transition shrink-0"
+                        title="Echtzeitdaten neu laden">
+                    ↻
+                </button>
+            </div>
+
+            <!-- Start & Ziel in jeweils einer Zeile mit Spalten untereinander: Label | Uhrzeit | Bahnhof -->
+            <div class="bg-slate-950/75 border border-slate-800/90 rounded-lg px-2.5 py-1.5 font-mono text-xs space-y-1">
+                <div class="grid grid-cols-[3.4rem_3.2rem_minmax(0,1fr)] items-center gap-2">
+                    <span class="text-[11px] text-slate-400">Start</span>
+                    <span id="startTimeText" class="text-cyan-400 font-bold tabular-nums">--:--</span>
+                    <span id="startStationText" class="text-slate-100 font-semibold break-words">—</span>
+                </div>
+                <div class="grid grid-cols-[3.4rem_3.2rem_minmax(0,1fr)] items-center gap-2">
+                    <span class="text-[11px] text-slate-400">Ziel</span>
+                    <span id="goalTimeText" class="text-emerald-400 font-bold tabular-nums">--:--</span>
+                    <span id="goalStationText" class="text-slate-100 font-semibold break-words">—</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto p-3 space-y-4">
+
+        <!-- Echtzeit-Standleiste -->
+        <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400 px-1">
+            <span id="realtimeStatusText">Lade Zugverlauf…</span>
+            <span id="stopCountText"></span>
+        </div>
+
+        <!-- Gesamtinformationen zur Verbindung (remarks) -->
+        <section id="tripRemarksSection" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2 text-xs font-mono">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Verbindungshinweise &amp; Details</div>
+            <div id="tripHintsRow" class="flex flex-wrap gap-1.5"></div>
+            <div id="tripWarningsBox" class="space-y-2"></div>
+        </section>
+
+        <!-- Haltestellenübersicht -->
+        <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow">
+            <div class="bg-slate-800/80 border-b border-slate-700/80 font-mono">
+                <div class="px-2.5 py-1.5 text-[11px] uppercase tracking-wider text-slate-300 font-bold border-b border-slate-700/60">
+                    Haltestellenübersicht
+                </div>
+                <div class="grid grid-cols-[2.7rem_2.7rem_minmax(0,1fr)_1.6rem_auto] items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-wider text-slate-400 bg-slate-900/60">
+                    <span>Plan</span>
+                    <span>Aktuell</span>
+                    <span>Bahnhof</span>
+                    <span class="text-right">Gl.</span>
+                    <span class="text-center">⇄</span>
+                </div>
+            </div>
+            <div id="stopoversList" class="divide-y divide-slate-800/80 text-xs font-mono">
+                <div class="p-4 text-slate-400">Lade Halte…</div>
+            </div>
+        </section>
+
+        <!-- Anschlusszüge unterhalb -->
+        <section id="connectionsSection" class="bg-indigo-950/30 border-2 border-indigo-500/40 rounded-xl overflow-hidden shadow-lg">
+            <div class="bg-indigo-950/60 border-b border-indigo-500/30 px-3 py-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 id="connectionsHeading" class="font-mono font-bold text-xs text-indigo-200">
+                        Anschlusszüge am Zielbahnhof
+                    </h2>
+                    <button type="button" id="reloadConnectionsBtn"
+                            class="bg-slate-900/90 hover:bg-slate-800 border border-indigo-500/40 text-cyan-300 font-mono text-[11px] px-2 py-0.5 rounded transition">
+                        ↻ Anschlüsse
+                    </button>
+                </div>
+
+                <!-- Datenquelle-Anzeige: online oder offline (Zeitstempel) -->
+                <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+                    <span id="connectionsSourceBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-950/70 border border-slate-800 text-slate-300">
+                        —
+                    </span>
+                </div>
+
+                <!-- Filter-Checkboxen -->
+                <div class="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-200 select-none pt-0.5">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="filterFernverkehr" checked class="rounded bg-slate-950 border-slate-600 accent-cyan-400">
+                        <span>Fernverkehr</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="filterNahverkehr" checked class="rounded bg-slate-950 border-slate-600 accent-cyan-400">
+                        <span>Nahverkehr</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="filterOepnv" checked class="rounded bg-slate-950 border-slate-600 accent-cyan-400">
+                        <span>ÖPNV</span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="connectionsList" class="p-3 space-y-2.5 text-xs font-mono">
+                <div class="text-slate-400">Warte auf Zielbahnhof…</div>
+            </div>
+        </section>
+
+    </main>
+
+<script type="module">
+    import {
+        loadStopsDb,
+        purgeOldDays,
+        getDayMap,
+        getFullTripView,
+        getSavedStopConnections,
+        saveStopConnections,
+        getPolishStopInfo,
+        formatMsTimestamp,
+        formatRealtimeAge,
+        shortStationName,
+        hhmmFromIso,
+        parseTimestampMs,
+        buildDynamicIsoTimestamp,
+        getLocalTodayIso
+    } from './include/js/train_store.js';
+    import { loadSettings, getSettings } from './include/js/settings.js';
+    import { fetchStopDeparturesFrom, fetchTripDetails } from './include/js/vbb_api.js';
+
+    const FILTER_STORAGE_KEY = 'neb_connection_filters_v1';
+
+    const params = new URLSearchParams(window.location.search);
+    const initialDate = params.get('date') || getLocalTodayIso();
+    let activeDate = initialDate;
+    let activeKey = params.get('key') || '';
+    let currentTripView = null;
+    let selectedConnTarget = null;
+    let allConnections = [];
+    let connectionsModeLabel = '—';
+    const loadingViaTripIds = new Set();
+    const tripViaCache = new Map();
+    let currentAudio = null;
+    let lineLabelGlobal = '';
+
+    function playPolishAudio(src) {
+        if (!src) return;
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+        }
+        currentAudio = new Audio(src);
+        currentAudio.play().catch(err => console.warn('Konnte Audio nicht abspielen:', err));
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    function escapeAttr(str) {
+        return escapeHtml(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function getPolishStationMeta(rawName, stopId = '') {
+        const info = getPolishStopInfo(stopId, rawName);
+        const originalName = (info && typeof info === 'object' && info.name_pl)
+            ? String(info.name_pl).trim()
+            : String(rawName || '?').trim();
+        const germanName = (info && typeof info === 'object' && info.name_de)
+            ? String(info.name_de).trim()
+            : '';
+        const ipa = (info && typeof info === 'object' && info.ipa)
+            ? String(info.ipa).trim()
+            : '';
+        const phoneticDe = (info && typeof info === 'object' && info.phonetic_de)
+            ? String(info.phonetic_de).trim()
+            : '';
+        const audioSrc = (info && typeof info === 'object' && info.audio)
+            ? String(info.audio).trim()
+            : '';
+
+        const hasGermanName = Boolean(
+            germanName &&
+            germanName.toLowerCase() !== originalName.toLowerCase() &&
+            germanName.toLowerCase() !== String(rawName || '').toLowerCase()
+        );
+
+        const pronParts = [];
+        if (ipa) pronParts.push(`IPA: ${ipa}`);
+        if (phoneticDe) pronParts.push(phoneticDe);
+
+        return {
+            originalName,
+            germanName: hasGermanName ? germanName : '',
+            pronunciationText: pronParts.join(' · '),
+            audioSrc
+        };
+    }
+
+    function renderAudioButtonHtml(audioSrc) {
+        if (!audioSrc) return '';
+        return `<button type="button" data-play-audio="${escapeAttr(audioSrc)}" title="Aussprache anhören" class="play-pl-audio-btn inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[10px] leading-none transition shrink-0">🔊</button>`;
+    }
+
+    function renderDestinationHeaderAndMeta(dirName, destinationId, cancelled) {
+        const meta = getPolishStationMeta(dirName, destinationId);
+        const strikeClass = cancelled ? 'line-through text-rose-500' : '';
+        const audioBtn = renderAudioButtonHtml(meta.audioSrc);
+
+        const headerHtml = `
+            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] border-b border-slate-800/80 px-3 py-2 gap-2 items-start">
+                <div class="font-bold text-cyan-300 break-words ${strikeClass}">${escapeHtml(lineLabelGlobal)}</div>
+                <div class="flex items-start justify-end gap-1.5 min-w-0 text-right">
+                    <span class="font-bold text-xs text-slate-100 break-words ${strikeClass}">${escapeHtml(meta.originalName)}</span>
+                    ${audioBtn}
+                </div>
+            </div>
+        `;
+
+        const fullWidthLines = [];
+        if (meta.germanName) {
+            fullWidthLines.push(`<div class="text-[10px] text-emerald-300/90 break-words">${escapeHtml(meta.germanName)}</div>`);
+        }
+        if (meta.pronunciationText) {
+            fullWidthLines.push(`<div class="text-[10px] text-amber-200/90 break-words">${escapeHtml(meta.pronunciationText)}</div>`);
+        }
+
+        const extraBlockHtml = fullWidthLines.length > 0
+            ? `<div class="border-b border-slate-800 px-3 py-1.5 bg-slate-950/35 space-y-0.5">${fullWidthLines.join('')}</div>`
+            : '';
+
+        return headerHtml + extraBlockHtml;
+    }
+
+    function renderViaStopRowHtml(rawViaName) {
+        const meta = getPolishStationMeta(rawViaName, '');
+        const audioBtn = renderAudioButtonHtml(meta.audioSrc);
+
+        return `
+            <div class="py-1.5 border-b border-slate-800/60 last:border-b-0 space-y-0.5">
+                <div class="flex items-center justify-between gap-2 min-w-0">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="font-bold text-cyan-300 break-words">${escapeHtml(meta.originalName)}</span>
+                        ${audioBtn}
+                    </div>
+                    ${meta.germanName ? `<span class="text-[10px] text-emerald-300/90 text-right break-words shrink-0 max-w-[45%]">${escapeHtml(meta.germanName)}</span>` : ''}
+                </div>
+                ${meta.pronunciationText ? `<div class="text-[10px] text-amber-200/90 break-words">${escapeHtml(meta.pronunciationText)}</div>` : ''}
+            </div>
+        `;
+    }
+
+    function bindPolishAudioButtons(container) {
+        container.querySelectorAll('.play-pl-audio-btn').forEach(btn => {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                playPolishAudio(btn.getAttribute('data-play-audio'));
+            };
+        });
+    }
+
+    function initConnectionFilters(cfg) {
+        const defaultFilters = cfg?.connections?.filters || {
+            fernverkehr: true,
+            nahverkehr: true,
+            oepnv: true
+        };
+        let savedFilters = null;
+        try {
+            const raw = localStorage.getItem(FILTER_STORAGE_KEY);
+            if (raw) savedFilters = JSON.parse(raw);
+        } catch (e) {
+            savedFilters = null;
+        }
+
+        const activeFilters = {
+            fernverkehr: typeof savedFilters?.fernverkehr === 'boolean' ? savedFilters.fernverkehr : Boolean(defaultFilters.fernverkehr),
+            nahverkehr: typeof savedFilters?.nahverkehr === 'boolean' ? savedFilters.nahverkehr : Boolean(defaultFilters.nahverkehr),
+            oepnv: typeof savedFilters?.oepnv === 'boolean' ? savedFilters.oepnv : Boolean(defaultFilters.oepnv)
+        };
+
+        document.getElementById('filterFernverkehr').checked = activeFilters.fernverkehr;
+        document.getElementById('filterNahverkehr').checked = activeFilters.nahverkehr;
+        document.getElementById('filterOepnv').checked = activeFilters.oepnv;
+    }
+
+    function saveConnectionFilters() {
+        try {
+            localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify({
+                fernverkehr: document.getElementById('filterFernverkehr').checked,
+                nahverkehr: document.getElementById('filterNahverkehr').checked,
+                oepnv: document.getElementById('filterOepnv').checked
+            }));
+        } catch (e) {
+            console.warn('Konnte Filter-Einstellungen nicht speichern:', e);
+        }
+    }
+
+    function decodeEntities(str) {
+        const ta = document.createElement('textarea');
+        ta.innerHTML = String(str || '');
+        return ta.value;
+    }
+
+    function sanitizeRemarkHtml(rawHtml) {
+        const decoded = decodeEntities(rawHtml);
+        return decoded
+            .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+            .replace(/\s+on\w+="[^"]*"/gi, '')
+            .replace(/javascript:/gi, '')
+            .replace(/<a\b([^>]*)>/gi, '<a$1 class="underline text-cyan-300 hover:text-cyan-200" target="_blank" rel="noopener noreferrer">')
+            .replace(/\n/g, '<br>');
+    }
+
+    function parseHhmmToMinutes(hhmm) {
+        const m = String(hhmm || '').match(/^(\d{2}):(\d{2})$/);
+        if (!m) return null;
+        return (Number(m[1]) * 60) + Number(m[2]);
+    }
+
+    export function calculateDelayMinutes(plannedTime, realTime) {
+        const planMin = parseHhmmToMinutes(plannedTime);
+        const realMin = parseHhmmToMinutes(realTime);
+        if (planMin === null || realMin === null) return 0;
+
+        let diff = realMin - planMin;
+        if (diff < -720) diff += 1440;
+        if (diff > 720) diff -= 1440;
+        return Math.max(0, diff);
+    }
+
+    export function getDelayColorClass(delayMinutes) {
+        const cfg = getSettings().delay;
+        const min = Number(delayMinutes);
+        if (!Number.isFinite(min) || min <= cfg.greenMax) {
+            return 'text-emerald-400';
+        }
+        if (min <= cfg.yellowMax) {
+            return 'text-amber-400';
+        }
+        return 'text-rose-500';
+    }
+
+    export function calculateTransferMinutes(arrivalIsoOrTime, departureIsoOrTime, fallbackDate = activeDate) {
+        const arrMs = parseTimestampMs(arrivalIsoOrTime, fallbackDate);
+        const depMs = parseTimestampMs(departureIsoOrTime, fallbackDate);
+        if (Number.isNaN(arrMs) || Number.isNaN(depMs)) return null;
+        return Math.round((depMs - arrMs) / 60000);
+    }
+
+    export function getTransferStatus(transferMinutes) {
+        const min = Number(transferMinutes);
+        if (!Number.isFinite(min)) {
+            return {
+                code: 'unknown',
+                label: 'Umsteigezeit unbekannt',
+                colorClass: 'text-slate-400',
+                badgeClass: 'bg-slate-800/80 border-slate-700 text-slate-300'
+            };
+        }
+        const cfg = getSettings().transfer;
+        if (min < 0) {
+            return {
+                code: 'missed',
+                label: '✕ Anschluss vermutlich verpasst',
+                colorClass: 'text-rose-500',
+                badgeClass: 'bg-rose-950/70 border-rose-700/70 text-rose-400'
+            };
+        }
+        if (min <= cfg.criticalMax) {
+            return {
+                code: 'critical',
+                label: '⚠ Kritischer Umstieg',
+                colorClass: 'text-amber-400',
+                badgeClass: 'bg-amber-950/70 border-amber-700/70 text-amber-300'
+            };
+        }
+        if (min <= cfg.reachableMax) {
+            return {
+                code: 'reachable',
+                label: '✓ Anschluss erreichbar',
+                colorClass: 'text-emerald-400',
+                badgeClass: 'bg-emerald-950/70 border-emerald-700/70 text-emerald-300'
+            };
+        }
+        return {
+            code: 'comfortable',
+            label: '✓ Komfortabler Umstieg',
+            colorClass: 'text-cyan-400',
+            badgeClass: 'bg-cyan-950/70 border-cyan-700/70 text-cyan-300'
+        };
+    }
+
+    function getPlanAndActualSlots(plannedTime, realTime, fallbackTime, cancelled) {
+        const plan = plannedTime || fallbackTime || null;
+        const real = realTime || null;
+
+        if (!plan && !real) {
+            return {
+                planHtml: '<span class="text-slate-500 tabular-nums">--:--</span>',
+                actualHtml: '<span class="text-slate-500 tabular-nums">--:--</span>'
+            };
+        }
+
+        if (cancelled) {
+            const p = plan || real;
+            const a = real || plan;
+            return {
+                planHtml: `<span class="line-through text-rose-500 tabular-nums">${p}</span>`,
+                actualHtml: `<span class="line-through text-rose-500 tabular-nums">${a}</span>`
+            };
+        }
+
+        if (real && plan && real !== plan) {
+            const delayMin = calculateDelayMinutes(plan, real);
+            const delayColor = getDelayColorClass(delayMin);
+            return {
+                planHtml: `<span class="line-through text-slate-400 tabular-nums">${plan}</span>`,
+                actualHtml: `<span class="${delayColor} font-bold tabular-nums" title="Abweichung: +${delayMin} Min.">${real}</span>`
+            };
+        }
+
+        const single = real || plan;
+        return {
+            planHtml: `<span class="text-slate-300 tabular-nums">${plan || single}</span>`,
+            actualHtml: `<span class="text-emerald-400 font-bold tabular-nums">${real || single}</span>`
+        };
+    }
+
+    function isStopDeparted(st) {
+        const refIso = st.depIso || st.arrIso || '';
+        if (refIso) {
+            const ts = Date.parse(refIso);
+            if (!Number.isNaN(ts)) {
+                return ts <= Date.now();
+            }
+        }
+        const refTime = st.depTime || st.realDepTime || st.plannedDepTime || st.arrTime || st.realArrTime || st.plannedArrTime || '';
+        const datePart = st.date || activeDate;
+        const ts = parseTimestampMs(refTime, datePart);
+        return !Number.isNaN(ts) && ts <= Date.now();
+    }
+
+    function renderPlatformCell(plannedPlat, realPlat, fallbackPlat, cancelled) {
+        const plan = plannedPlat || '';
+        const real = realPlat || '';
+        const val = real || plan || fallbackPlat || '—';
+
+        if (cancelled) {
+            return `<span class="line-through text-rose-500 font-bold">${val}</span>`;
+        }
+        if (real && plan && real !== plan) {
+            return `
+                <span class="line-through text-slate-400 text-[10px]">${plan}</span>
+                <span class="text-rose-500 font-bold ml-0.5">${real}</span>
+            `;
+        }
+        return `<span class="text-slate-300 font-bold">${val}</span>`;
+    }
+
+    function renderTripRemarks(remarks = []) {
+        const sec = document.getElementById('tripRemarksSection');
+        const hintsRow = document.getElementById('tripHintsRow');
+        const warningsBox = document.getElementById('tripWarningsBox');
+
+        hintsRow.innerHTML = '';
+        warningsBox.innerHTML = '';
+
+        const list = Array.isArray(remarks) ? remarks : [];
+        if (list.length === 0) {
+            sec.classList.add('hidden');
+            return;
+        }
+
+        const hints = list.filter(r => r.type !== 'warning');
+        const warnings = list.filter(r => r.type === 'warning');
+
+        hints.forEach(h => {
+            const txt = decodeEntities(h.text || h.summary || '');
+            if (!txt) return;
+            const chip = document.createElement('span');
+            chip.className = 'px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 text-[11px]';
+            chip.textContent = txt;
+            hintsRow.appendChild(chip);
+        });
+
+        warnings.forEach(w => {
+            const box = document.createElement('div');
+            box.className = 'bg-amber-950/35 border border-amber-700/50 rounded-lg p-2.5 text-[11px] text-amber-100 space-y-1';
+            const title = w.summary ? `<div class="font-bold text-amber-300">⚠ ${decodeEntities(w.summary)}</div>` : '';
+            const body = w.text ? `<div class="leading-relaxed text-amber-100/90">${sanitizeRemarkHtml(w.text)}</div>` : '';
+            box.innerHTML = title + body;
+            warningsBox.appendChild(box);
+        });
+
+        sec.classList.toggle('hidden', !hintsRow.children.length && !warningsBox.children.length);
+    }
+
+    function renderOverviewHeader(view, stopCount) {
+        document.getElementById('headerTitle').textContent = `${view.linie} (${view.zugNr}) → ${view.destination.name}`;
+        document.getElementById('headerSevBadge').classList.toggle('hidden', !view.istSev);
+
+        document.getElementById('startTimeText').textContent = view.origin.depTime || '--:--';
+        document.getElementById('startStationText').textContent = view.origin.name || '—';
+        document.getElementById('goalTimeText').textContent = view.destination.arrTime || '--:--';
+        document.getElementById('goalStationText').textContent =
+            `${view.destination.name || '—'}${view.destination.platform ? ` (Gl. ${view.destination.platform})` : ''}`;
+
+        document.getElementById('realtimeStatusText').textContent = formatRealtimeAge(view.realtimeDataUpdatedAt);
+        document.getElementById('stopCountText').textContent = `${stopCount} Halte`;
+        renderTripRemarks(view.remarks);
+    }
+
+    function renderStopoverRowHtml(st, idx, totalStops) {
+        const isFirst = idx === 0;
+        const isLast = idx === totalStops - 1;
+        const departed = isStopDeparted(st);
+
+        const rowBg = departed
+            ? 'bg-slate-700/55 border-l-4 border-l-cyan-400'
+            : (isLast
+                ? 'bg-indigo-950/35 border-l-4 border-l-emerald-400/70'
+                : 'bg-slate-950/35 border-l-4 border-l-transparent');
+
+        const arrSlot = !isFirst
+            ? getPlanAndActualSlots(st.plannedArrTime, st.realArrTime, st.arrTime, st.cancelled)
+            : null;
+        const depSlot = !isLast
+            ? getPlanAndActualSlots(st.plannedDepTime, st.realDepTime, st.depTime, st.cancelled)
+            : null;
+
+        const planColHtml = [
+            arrSlot ? `<div class="leading-tight">${arrSlot.planHtml}</div>` : '',
+            depSlot ? `<div class="leading-tight">${depSlot.planHtml}</div>` : ''
+        ].filter(Boolean).join('');
+
+        const actualColHtml = [
+            arrSlot ? `<div class="leading-tight">${arrSlot.actualHtml}</div>` : '',
+            depSlot ? `<div class="leading-tight">${depSlot.actualHtml}</div>` : ''
+        ].filter(Boolean).join('');
+
+        const platHtml = isFirst
+            ? renderPlatformCell(st.plannedDepPlatform, st.realDepPlatform, st.platform, st.cancelled)
+            : (isLast
+                ? renderPlatformCell(st.plannedArrPlatform, st.realArrPlatform, st.platform, st.cancelled)
+                : `
+                    <div class="leading-tight text-right">${renderPlatformCell(st.plannedArrPlatform, st.realArrPlatform, st.platform, st.cancelled)}</div>
+                    <div class="leading-tight text-right">${renderPlatformCell(st.plannedDepPlatform, st.realDepPlatform, st.platform, st.cancelled)}</div>
+                `);
+
+        const stopRemarksHtml = Array.isArray(st.remarks) && st.remarks.length > 0
+            ? `<div class="text-[10px] ${departed ? 'text-cyan-200' : 'text-cyan-300/90'} mt-0.5">${st.remarks.map(r => decodeEntities(r.text || r.summary)).filter(Boolean).join(' · ')}</div>`
+            : '';
+
+        const refTime = st.arrTime || st.realArrTime || st.plannedArrTime || st.depTime || st.realDepTime || st.plannedDepTime || '--:--';
+        const refIso = st.arrIso || st.depIso || '';
+
+        const stationNameClass = st.cancelled
+            ? 'line-through text-rose-500'
+            : (departed ? 'text-white' : (isLast ? 'text-emerald-300' : 'text-slate-200'));
+
+        return `
+            <div class="grid grid-cols-[2.7rem_2.7rem_minmax(0,1fr)_1.6rem_auto] items-center gap-1.5 px-2.5 py-2 ${rowBg}">
+                <div class="text-[11px] space-y-0.5 shrink-0">${planColHtml}</div>
+                <div class="text-[11px] space-y-0.5 shrink-0">${actualColHtml}</div>
+
+                <div class="min-w-0">
+                    <div class="font-bold text-xs ${stationNameClass} break-words">
+                        ${st.name}
+                    </div>
+                    ${st.pl100 ? `<div class="text-[10px] ${departed ? 'text-slate-300' : 'text-slate-500'}">${st.pl100}</div>` : ''}
+                    ${stopRemarksHtml}
+                </div>
+
+                <div class="text-[11px] text-right shrink-0" title="Gleis">
+                    ${platHtml}
+                </div>
+
+                <button type="button"
+                        data-conn-stop-id="${st.stopId || ''}"
+                        data-conn-stop-name="${st.name}"
+                        data-conn-time="${refTime}"
+                        data-conn-iso="${refIso}"
+                        data-conn-platform="${st.platform || ''}"
+                        class="load-stop-conn-btn bg-slate-800 hover:bg-indigo-700 border border-slate-600/80 text-cyan-300 hover:text-white text-xs px-2 py-1 rounded transition shrink-0"
+                        title="Anschlüsse an ${st.name} ab ${refTime} laden">
+                    ⇄
+                </button>
+            </div>
+        `;
+    }
+
+    function bindStopoverConnectionButtons(listEl) {
+        listEl.querySelectorAll('.load-stop-conn-btn').forEach(btn => {
+            btn.onclick = () => {
+                selectedConnTarget = {
+                    stopId: btn.getAttribute('data-conn-stop-id') || '',
+                    name: btn.getAttribute('data-conn-stop-name') || 'Bahnhof',
+                    time: btn.getAttribute('data-conn-time') || '--:--',
+                    iso: btn.getAttribute('data-conn-iso') || '',
+                    platform: btn.getAttribute('data-conn-platform') || ''
+                };
+                loadConnectionsForTarget(selectedConnTarget, false);
+                document.getElementById('connectionsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+        });
+    }
+
+    function renderStopoversOverview(view) {
+        const listEl = document.getElementById('stopoversList');
+        const stops = view.stopovers || [];
+
+        renderOverviewHeader(view, stops.length);
+
+        if (stops.length === 0) {
+            listEl.innerHTML = '<div class="p-4 text-slate-400">Keine Zwischenhalte verfügbar.</div>';
+            return;
+        }
+
+        listEl.innerHTML = stops.map((st, idx) => renderStopoverRowHtml(st, idx, stops.length)).join('');
+        bindStopoverConnectionButtons(listEl);
+    }
+
+    function isSevOrReplacementBus(dep) {
+        if (dep?.isSev || dep?.istSev) return true;
+        const line = dep?.line || {};
+        const nameStr = `${dep?.linie || ''} ${line.name || ''} ${line.productName || ''}`;
+        if (/\b(SEV|Schienenersatz|Ersatzverkehr|Ersatzbus)\b/i.test(nameStr)) return true;
+        if (Array.isArray(dep?.remarks)) {
+            return dep.remarks.some(r => /(schienenersatzverkehr|\bsev\b|ersatzbus)/i.test(`${r?.summary || ''} ${r?.text || ''}`));
+        }
+        return false;
+    }
+
+    function classifyProduct(dep) {
+        const line = dep.line || {};
+        const prod = String(line.product || line.mode || '').toLowerCase();
+        if (prod === 'nationalexpress' || prod === 'national' || prod === 'express' || /\b(ICE|IC|EC|FLX)\b/i.test(String(line.name || ''))) {
+            return 'fernverkehr';
+        }
+        if (prod === 'regional' || prod === 'suburban' || isSevOrReplacementBus(dep) || /\b(RE|RB|FEX|S\d+)\b/i.test(String(line.name || ''))) {
+            return 'nahverkehr';
+        }
+        return 'oepnv';
+    }
+
+    function getDepartureSortMs(dep) {
+        const refIso = dep?.prognosedWhen || dep?.when || dep?.plannedWhen || '';
+        if (refIso) {
+            const ms = Date.parse(refIso);
+            if (Number.isFinite(ms)) return ms;
+        }
+        const hhmm = hhmmFromIso(refIso);
+        const ts = parseTimestampMs(hhmm, activeDate);
+        return Number.isFinite(ts) ? ts : Number.MAX_SAFE_INTEGER;
+    }
+
+    function sortDeparturesByDepartureTime(departures) {
+        return [...(Array.isArray(departures) ? departures : [])].sort((a, b) => {
+            return getDepartureSortMs(a) - getDepartureSortMs(b);
+        });
+    }
+
+    function extractViaAfterStop(stopoversList, currentStopId, currentStopName) {
+        const list = Array.isArray(stopoversList) ? stopoversList : [];
+        if (list.length === 0) return [];
+
+        const normCurName = String(currentStopName || '').toLowerCase().trim();
+        let startIdx = -1;
+
+        if (currentStopId) {
+            startIdx = list.findIndex(s => String(s?.stop?.id || '').trim() === String(currentStopId).trim());
+        }
+        if (startIdx === -1 && normCurName) {
+            startIdx = list.findIndex(s => shortStationName(s?.stop?.name).toLowerCase().trim() === normCurName);
+        }
+
+        const afterStops = startIdx >= 0 ? list.slice(startIdx + 1) : list;
+        return afterStops
+            .map(s => shortStationName(s?.stop?.name))
+            .filter(Boolean)
+            .slice(0, 3);
+    }
+
+    function getViaCacheKey(tripId, stopId, depRef) {
+        return `${String(tripId || '').trim()}::${String(stopId || '').trim()}::${String(depRef || '').trim()}`;
+    }
+
+    function mapDepartureToCompactEntry(dep, targetStopId, targetStopName) {
+        const line = dep.line || {};
+        const linie = String(dep.linie ?? line.name ?? line.fahrtNr ?? 'Anschluss').trim() || 'Anschluss';
+        const fahrtNr = String(dep.fahrtNr ?? line.fahrtNr ?? '').trim();
+        const richtung = String(dep.richtung ?? shortStationName(dep.direction || line.direction || '?')).trim() || '?';
+        const destinationId = String(dep.destinationId ?? dep.destination?.id ?? '').trim();
+        const kategorie = dep.kategorie || classifyProduct(dep);
+        const gleis = String(dep.gleis ?? dep.platform ?? dep.prognosedPlatform ?? dep.plannedPlatform ?? '—').trim() || '—';
+        const tripId = dep.tripId ? String(dep.tripId).trim() : '';
+        const depRef = dep.prognosedWhen || dep.when || dep.plannedWhen || '';
+
+        const cacheKey = getViaCacheKey(tripId, targetStopId, depRef);
+        const cachedVia = tripId && tripViaCache.has(cacheKey) ? tripViaCache.get(cacheKey) : null;
+        const via = Array.isArray(dep.via) && dep.via.length > 0
+            ? dep.via
+            : (Array.isArray(cachedVia)
+                ? cachedVia
+                : (Array.isArray(dep.stopovers) ? extractViaAfterStop(dep.stopovers, targetStopId, targetStopName) : []));
+
+        if (tripId && via.length > 0) {
+            tripViaCache.set(cacheKey, via);
+        }
+
+        return {
+            tripId,
+            linie,
+            fahrtNr,
+            richtung,
+            destinationId,
+            kategorie,
+            isSev: isSevOrReplacementBus(dep),
+            plannedWhen: dep.plannedWhen || '',
+            when: dep.when || '',
+            prognosedWhen: dep.prognosedWhen || '',
+            gleis,
+            cancelled: Boolean(dep.cancelled),
+            via
+        };
+    }
+
+    function persistCurrentConnectionsCache() {
+        if (!selectedConnTarget?.stopId || !activeKey) return;
+        const targetId = selectedConnTarget.stopId;
+        const targetName = selectedConnTarget.name;
+        const entries = allConnections.map(dep => mapDepartureToCompactEntry(dep, targetId, targetName));
+        saveStopConnections(activeDate, activeKey, targetId, {
+            bahnhofId: targetId,
+            bahnhof: targetName,
+            bezugsZeit: selectedConnTarget.time || '',
+            gespeichertAm: Date.now(),
+            eintraege: entries
+        });
+    }
+
+    function updateSourceBadge() {
+        const badge = document.getElementById('connectionsSourceBadge');
+        if (connectionsModeLabel === 'online') {
+            badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-700/60 text-emerald-300';
+            badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>online</span>';
+            return;
+        }
+        if (connectionsModeLabel && connectionsModeLabel.startsWith('offline')) {
+            badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-950/60 border border-amber-700/50 text-amber-200';
+            badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>${connectionsModeLabel}</span>`;
+            return;
+        }
+        badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-950/70 border border-slate-800 text-slate-400';
+        badge.textContent = '—';
+    }
+
+    function selectTopConnectionsForPreload(departures) {
+        const seenTripIds = new Set();
+        const selected = [];
+        const maxPreload = getSettings().connections?.preloadTopConnections ?? 3;
+
+        for (const dep of sortDeparturesByDepartureTime(departures)) {
+            if (dep?.cancelled) continue;
+            const tid = dep?.tripId ? String(dep.tripId).trim() : '';
+            if (!tid || seenTripIds.has(tid)) continue;
+
+            const cat = dep.kategorie || classifyProduct(dep);
+            if (cat !== 'fernverkehr' && cat !== 'nahverkehr') continue;
+
+            seenTripIds.add(tid);
+            selected.push(dep);
+            if (selected.length >= maxPreload) break;
+        }
+
+        return selected;
+    }
+
+    function resolveDepartureTimestampIso(dep) {
+        const raw = dep?.prognosedWhen || dep?.when || dep?.plannedWhen || '';
+        const hhmm = hhmmFromIso(raw);
+        const timePart = hhmm ? `${hhmm}:00` : '00:00:00';
+        return buildDynamicIsoTimestamp(activeDate, timePart, raw);
+    }
+
+    async function loadSingleTripVia(dep) {
+        if (!dep || dep.cancelled) return;
+        const tripId = dep.tripId ? String(dep.tripId).trim() : '';
+        if (!tripId) return;
+
+        const depWhenIso = resolveDepartureTimestampIso(dep);
+        const cacheKey = getViaCacheKey(tripId, selectedConnTarget?.stopId || '', depWhenIso);
+        if (tripViaCache.has(cacheKey)) {
+            dep.via = tripViaCache.get(cacheKey);
+            renderFilteredConnections();
+            return;
+        }
+
+        if (Array.isArray(dep.via) && dep.via.length > 0) {
+            tripViaCache.set(cacheKey, dep.via);
+            return;
+        }
+
+        if (loadingViaTripIds.has(tripId)) return;
+
+        loadingViaTripIds.add(tripId);
+        renderFilteredConnections();
+
+        try {
+            const detail = await fetchTripDetails(tripId, 'de', depWhenIso);
+            const stops = Array.isArray(detail?.stopovers) ? detail.stopovers : [];
+            const viaStops = extractViaAfterStop(stops, selectedConnTarget?.stopId || '', selectedConnTarget?.name || '');
+            dep.via = viaStops;
+            tripViaCache.set(cacheKey, viaStops);
+        } catch (e) {
+            dep.via = [];
+        } finally {
+            loadingViaTripIds.delete(tripId);
+            renderFilteredConnections();
+        }
+    }
+
+    async function preloadTopThreeSequentially(departures) {
+        const targets = selectTopConnectionsForPreload(departures);
+        for (const dep of targets) {
+            await loadSingleTripVia(dep);
+        }
+        persistCurrentConnectionsCache();
+    }
+
+    function getChronologicalFilteredConnections(departures) {
+        const allowFv = document.getElementById('filterFernverkehr').checked;
+        const allowNv = document.getElementById('filterNahverkehr').checked;
+        const allowOe = document.getElementById('filterOepnv').checked;
+
+        return sortDeparturesByDepartureTime(departures).filter(dep => {
+            if (dep?.cancelled) return false;
+            const cat = dep.kategorie || classifyProduct(dep);
+            if (cat === 'fernverkehr') return allowFv;
+            if (cat === 'nahverkehr') return allowNv;
+            return allowOe;
+        });
+    }
+
+    function renderFilteredConnections() {
+        updateSourceBadge();
+
+        const listEl = document.getElementById('connectionsList');
+        const filtered = getChronologicalFilteredConnections(allConnections);
+
+        if (filtered.length === 0) {
+            listEl.innerHTML = '<div class="text-slate-400 py-2">Keine Anschlussverbindungen für die gewählten Filter vorhanden.</div>';
+            return;
+        }
+
+        const preloadIds = new Set(selectTopConnectionsForPreload(allConnections).map(d => String(d.tripId)));
+
+        listEl.innerHTML = filtered.map((dep, idx) => {
+            const lineLabel = dep.linie || dep.line?.name || dep.line?.fahrtNr || 'Anschluss';
+            const fahrtNr = dep.fahrtNr || dep.line?.fahrtNr || '';
+            lineLabelGlobal = `${lineLabel}${fahrtNr ? ` (${fahrtNr})` : ''}`;
+
+            const dirName = dep.richtung || shortStationName(dep.direction || dep.line?.direction || '?');
+            const cancelled = Boolean(dep.cancelled);
+            const destBlockHtml = renderDestinationHeaderAndMeta(dirName, dep.destinationId || dep.destination?.id || '', cancelled);
+
+            const tripId = dep.tripId ? String(dep.tripId).trim() : '';
+            const isLoadingVia = Boolean(tripId && loadingViaTripIds.has(tripId));
+
+            const plannedTime = hhmmFromIso(dep.plannedWhen);
+            const realTime = hhmmFromIso(dep.prognosedWhen || dep.when);
+            const platform = dep.gleis || dep.platform || dep.prognosedPlatform || dep.plannedPlatform || '—';
+            const slot = getPlanAndActualSlots(plannedTime, realTime, realTime || plannedTime, cancelled);
+
+            const connDepIso = dep.prognosedWhen || dep.when || dep.plannedWhen || '';
+            const transferMin = calculateTransferMinutes(selectedConnTarget?.iso || selectedConnTarget?.time, connDepIso, activeDate);
+            const transferStatus = getTransferStatus(transferMin);
+            const transferTimeText = transferMin !== null ? `${transferMin} Min.` : '—';
+
+            const isAutoPreloaded = Boolean(tripId && preloadIds.has(tripId));
+            const viaList = Array.isArray(dep.via) ? dep.via : [];
+
+            const spinnerHtml = isLoadingVia
+                ? `<span class="inline-flex items-center gap-1 text-[10px] text-cyan-300" title="Zwischenhalte werden geladen">
+                       <span class="w-3 h-3 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin inline-block"></span>
+                   </span>`
+                : '';
+
+            let viaSectionHtml = '';
+            if (viaList.length > 0) {
+                viaSectionHtml = `
+                    <div class="border-t border-slate-800 pt-1.5 mt-1.5 px-3 pb-2">
+                        <div class="text-center text-[10px] text-slate-500 mb-1">Über / Via</div>
+                        <div class="space-y-0.5 text-[11px]">
+                            ${viaList.map(v => renderViaStopRowHtml(v)).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (isLoadingVia) {
+                viaSectionHtml = `
+                    <div class="border-t border-slate-800/80 px-3 py-1.5 flex items-center gap-2 text-[10px] text-cyan-300">
+                        <span class="w-3 h-3 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin inline-block"></span>
+                        <span>Lade Zwischenhalte…</span>
+                    </div>
+                `;
+            } else if (!cancelled && !isAutoPreloaded && tripId) {
+                viaSectionHtml = `
+                    <div class="border-t border-slate-800/80 px-3 py-1.5 flex items-center justify-between gap-2">
+                        <span class="text-[10px] text-slate-500">Zwischenhalte nicht vorgeladen</span>
+                        <button type="button" data-load-via-idx="${idx}"
+                                class="load-via-btn bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[10px] px-2 py-0.5 rounded transition">
+                            Via laden
+                        </button>
+                    </div>
+                `;
+            }
+
+            return `
+                <article class="bg-slate-900/95 border border-slate-800 rounded-xl overflow-hidden">
+                    ${destBlockHtml}
+                    <div class="grid grid-cols-[auto_auto_1fr_auto_auto] items-center gap-2.5 px-3 py-2 border-b border-slate-800/70">
+                        <div class="text-xs">${slot.planHtml}</div>
+                        <div class="text-xs">${slot.actualHtml}</div>
+                        <div></div>
+                        <div>${spinnerHtml}</div>
+                        <div class="text-xs font-bold text-slate-200 px-1" title="Gleis">${platform}</div>
+                    </div>
+                    <div class="px-3 py-1.5 bg-slate-950/60 flex items-center justify-between gap-2 text-[11px] border-b border-slate-800/60">
+                        <span class="text-slate-400">Umstieg: <strong class="${transferStatus.colorClass} tabular-nums">${transferTimeText}</strong></span>
+                        <span class="px-2 py-0.5 rounded border font-semibold ${transferStatus.badgeClass}">${transferStatus.label}</span>
+                    </div>
+                    ${cancelled ? '<div class="text-center text-[11px] text-rose-400 py-1 border-b border-slate-800/70 bg-rose-950/20">Halt entfällt</div>' : ''}
+                    ${viaSectionHtml}
+                </article>
+            `;
+        }).join('');
+
+        bindPolishAudioButtons(listEl);
+
+        listEl.querySelectorAll('.load-via-btn').forEach(btn => {
+            btn.onclick = async () => {
+                const i = Number(btn.getAttribute('data-load-via-idx'));
+                const depObj = filtered[i];
+                if (!depObj || depObj.cancelled) return;
+                await loadSingleTripVia(depObj);
+                persistCurrentConnectionsCache();
+            };
+        });
+    }
+
+    function isCacheOlderThanLimit(cached) {
+        const maxAgeSec = getSettings().cache.maxRealtimeAgeSec;
+        const savedAt = Number(cached?.gespeichertAm);
+        if (!Number.isFinite(savedAt) || savedAt <= 0) return true;
+        return ((Date.now() - savedAt) / 1000) > maxAgeSec;
+    }
+
+    async function loadConnectionsForTarget(target, forceOnline = false) {
+        const cfg = await loadSettings();
+        const headingEl = document.getElementById('connectionsHeading');
+        const listEl = document.getElementById('connectionsList');
+
+        headingEl.textContent = `Anschlüsse in ${target.name} · ab ${target.time || '--:--'}${target.platform ? ` (Gl. ${target.platform})` : ''}`;
+
+        if (!target.stopId) {
+            connectionsModeLabel = '—';
+            updateSourceBadge();
+            listEl.innerHTML = '<div class="text-amber-300">Keine Haltestellen-ID für diesen Bahnhof gefunden.</div>';
+            return;
+        }
+
+        const cached = getSavedStopConnections(activeDate, activeKey, target.stopId);
+        const cacheIsFresh = cached && cached.eintraege.length > 0 && !isCacheOlderThanLimit(cached);
+
+        if (!forceOnline && cacheIsFresh) {
+            allConnections = sortDeparturesByDepartureTime(cached.eintraege);
+            const tsText = formatMsTimestamp(cached.gespeichertAm);
+            connectionsModeLabel = tsText ? `offline (${tsText})` : 'offline';
+            renderFilteredConnections();
+            return;
+        }
+
+        if (cached && cached.eintraege.length > 0) {
+            allConnections = sortDeparturesByDepartureTime(cached.eintraege);
+            const tsText = formatMsTimestamp(cached.gespeichertAm);
+            connectionsModeLabel = tsText ? `offline (${tsText}) · aktualisiere…` : 'aktualisiere…';
+            renderFilteredConnections();
+        } else {
+            listEl.innerHTML = `
+                <div class="text-slate-400 py-2 flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin inline-block"></span>
+                    <span>Lade Anschlusszüge…</span>
+                </div>
+            `;
+        }
+
+        const timePart = /^\d{2}:\d{2}$/.test(String(target.time || '')) ? `${target.time}:00` : '00:00:00';
+        const whenIso = buildDynamicIsoTimestamp(activeDate, timePart, target.iso);
+
+        try {
+            const rawDeps = await fetchStopDeparturesFrom(target.stopId, whenIso, {
+                duration: cfg.connections.duration,
+                results: cfg.connections.results,
+                language: 'de'
+            });
+
+            const sortedCompact = sortDeparturesByDepartureTime(rawDeps)
+                .map(dep => mapDepartureToCompactEntry(dep, target.stopId, target.name));
+
+            allConnections = sortedCompact;
+            connectionsModeLabel = 'online';
+            persistCurrentConnectionsCache();
+            renderFilteredConnections();
+
+            await preloadTopThreeSequentially(allConnections);
+            renderFilteredConnections();
+        } catch (err) {
+            console.error(err);
+            const fallbackCached = cached || getSavedStopConnections(activeDate, activeKey, target.stopId);
+            if (fallbackCached && fallbackCached.eintraege.length > 0) {
+                allConnections = sortDeparturesByDepartureTime(fallbackCached.eintraege);
+                const tsText = formatMsTimestamp(fallbackCached.gespeichertAm);
+                connectionsModeLabel = tsText ? `offline (${tsText})` : 'offline';
+                renderFilteredConnections();
+                return;
+            }
+            connectionsModeLabel = '—';
+            updateSourceBadge();
+            listEl.innerHTML = `<div class="text-rose-400">Fehler beim Laden der Anschlüsse: ${err.message}</div>`;
+        }
+    }
+
+    async function loadAndRenderAll(forceRefresh = false) {
+        const cfg = await loadSettings();
+        initConnectionFilters(cfg);
+        purgeOldDays();
+
+        const dayMap = getDayMap(activeDate);
+        const keys = Object.keys(dayMap);
+        if (!activeKey || !dayMap[activeKey]) {
+            activeKey = keys[0] || '';
+        }
+
+        if (!activeKey) {
+            document.getElementById('stopoversList').innerHTML = '<div class="p-4 text-slate-400">Kein gespeicherter Zug für dieses Datum gefunden.</div>';
+            document.getElementById('connectionsList').innerHTML = '';
+            return;
+        }
+
+        document.getElementById('realtimeStatusText').textContent = forceRefresh ? 'Aktualisiere Echtzeitdaten…' : 'Lade Zugverlauf…';
+        try {
+            currentTripView = await getFullTripView(activeDate, activeKey, 'de', forceRefresh);
+            if (!currentTripView) return;
+            renderStopoversOverview(currentTripView);
+
+            selectedConnTarget = {
+                stopId: currentTripView.destination.stopId,
+                name: currentTripView.destination.name,
+                time: currentTripView.destination.arrTime,
+                iso: currentTripView.destination.arrIso,
+                platform: currentTripView.destination.platform
+            };
+            await loadConnectionsForTarget(selectedConnTarget, forceRefresh);
+        } catch (err) {
+            console.error(err);
+            document.getElementById('stopoversList').innerHTML = `<div class="p-4 text-rose-400">Fehler: ${err.message}</div>`;
+        }
+    }
+
+    document.getElementById('reloadTripBtn').addEventListener('click', () => loadAndRenderAll(true));
+    document.getElementById('reloadConnectionsBtn').addEventListener('click', () => {
+        if (selectedConnTarget) loadConnectionsForTarget(selectedConnTarget, true);
+    });
+    ['filterFernverkehr', 'filterNahverkehr', 'filterOepnv'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+            saveConnectionFilters();
+            renderFilteredConnections();
+        });
+    });
+
+    loadStopsDb().finally(() => loadAndRenderAll(false));
+</script>
+</body>
+</html>

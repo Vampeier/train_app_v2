@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="de" class="dark h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>NEB - Anschlusszüge</title>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 h-full flex flex-col overflow-hidden select-none">
+
+    <header class="bg-slate-800/95 backdrop-blur-md border-b border-slate-700/80 px-2 py-1.5 shrink-0 shadow-md relative z-40 flex flex-col gap-1.5">
+        <div class="flex items-center gap-1.5">
+            <!-- Menü -->
+            <div class="relative shrink-0">
+                <button type="button" id="menuBtn" class="bg-slate-900 border border-slate-700 text-slate-300 hover:text-white px-2.5 py-1 rounded-lg text-xs font-bold transition">☰</button>
+                <div id="dropdownMenu" class="absolute left-0 top-full mt-2 w-56 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-50 hidden py-1 text-xs">
+                    <button type="button" data-page="zugsuche.html" class="nav-btn w-full text-left px-3 py-2 text-cyan-400 hover:bg-slate-800 font-semibold">🔍 Zugsuche öffnen</button>
+                    <button type="button" data-page="zugverlauf.html" class="nav-btn w-full text-left px-3 py-2 text-emerald-400 hover:bg-slate-800 border-t border-slate-800 font-semibold">🚆 Zugverlauf &amp; Anschlüsse</button>
+                    <button type="button" id="fsBtn" class="w-full text-left px-3 py-2 text-slate-300 hover:bg-slate-800 border-t border-slate-800"><span id="fsIcon">⛶</span> Vollbild umschalten</button>
+                    <div class="border-t border-slate-800 py-1">
+                        <div class="px-3 py-1 text-[10px] font-bold text-slate-500 uppercase">Stammdaten-Editoren</div>
+                        <button type="button" data-page="editor_zuege.html" class="nav-btn w-full text-left px-3 py-1.5 text-blue-400 hover:bg-slate-800">🚆 Zugzeiten &amp; Fahrplan</button>
+                        <button type="button" data-page="editor_schichten.html" class="nav-btn w-full text-left px-3 py-1.5 text-emerald-400 hover:bg-slate-800">📋 Schichten-Editor</button>
+                        <button type="button" data-page="editor_baustellen.html" class="nav-btn w-full text-left px-3 py-1.5 text-amber-400 hover:bg-slate-800">⚠️ Baustellen-Editor</button>
+                    </div>
+                    <div class="border-t border-slate-800 py-1">
+                        <div class="px-3 py-1 text-[10px] font-bold text-slate-500 uppercase">Büro</div>
+                        <button type="button" data-page="abrechnung.html" class="nav-btn w-full text-left px-3 py-1.5 text-purple-400 hover:bg-slate-800">💶 Kassenabrechnung</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Datum, Suche & Externer Link -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap min-w-0 flex-1">
+                <input type="date" id="datePicker" class="bg-slate-900 border border-slate-700 text-white text-xs rounded-lg px-1.5 py-1 font-mono shrink-0">
+                <button type="button" data-page="zugsuche.html" class="nav-btn bg-slate-900 border border-slate-700 text-cyan-400 hover:text-cyan-300 px-2 py-1 rounded-lg text-xs font-semibold shrink-0">🔍 Suche</button>
+                <a id="externalLink" href="#" target="_blank" rel="noopener noreferrer" class="text-xs bg-slate-900 border border-slate-700 text-blue-400 hover:text-blue-300 px-2 py-1 rounded-lg shrink-0 hidden" title="Auf bahn.expert öffnen">↗</a>
+            </div>
+        </div>
+
+        <!-- Gespeicherte Züge -->
+        <div id="trainSelectContainer" class="flex items-center gap-1.5 w-full hidden">
+            <select id="trainSelect" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 text-blue-400 font-mono font-bold text-xs rounded-lg px-2 py-1.5 truncate"></select>
+            <button type="button" id="deleteBtn" title="Zug löschen" class="bg-slate-900 border border-slate-700 text-slate-400 hover:text-red-400 px-2.5 py-1.5 rounded-lg text-xs shrink-0">✕</button>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full h-full relative bg-slate-950">
+        <iframe id="bahnIframe" src="" class="w-full h-full border-0 hidden" loading="lazy" title="Ansicht"></iframe>
+    </main>
+
+<script type="module">
+    import { TRAIN_STORAGE_KEY, getDayMap, deleteTrainRecord, purgeOldDays } from './include/js/train_store.js';
+    import { loadSettings } from './include/js/settings.js';
+    import { getLocalTodayIso, parseTimestampMs } from './include/js/date_utils.js';
+
+    const SEARCH_PAGE = 'zugsuche.html';
+    const VERLAUF_PAGE = 'zugverlauf.html';
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let activeDate = /^\d{4}-\d{2}-\d{2}$/.test(urlParams.get('date') || '')
+        ? urlParams.get('date')
+        : getLocalTodayIso();
+    let activeTrainKey = urlParams.get('key') || '';
+
+    const datePicker = document.getElementById('datePicker');
+    const menu = document.getElementById('dropdownMenu');
+    const iframe = document.getElementById('bahnIframe');
+    const trainSelect = document.getElementById('trainSelect');
+    const externalLink = document.getElementById('externalLink');
+    datePicker.value = activeDate;
+
+    function getStartPoint(t) {
+        return t?.start || t?.abfahrt || {};
+    }
+
+    function getGoalPoint(t) {
+        return t?.ziel || t?.ankunft || {};
+    }
+
+    function buildExternalUrl(item) {
+        const line = item?.verbindung?.linie || item?.verbindung?.zugNr || '';
+        const dep = getStartPoint(item).zeit;
+        const depDate = getStartPoint(item).datum || activeDate;
+        const tPart = /^\d{2}:\d{2}$/.test(String(dep || '')) ? `${dep}:00` : '12:00:00';
+        return `https://bahn.expert/details/${encodeURIComponent(line)}/${encodeURIComponent(`${depDate}T${tPart}`)}?administration=NBRB60`;
+    }
+
+    function syncDropdownToKey(key) {
+        if (!key) return;
+        const dayMap = getDayMap(activeDate);
+        const item = dayMap[key];
+        if (!item) return;
+
+        activeTrainKey = key;
+        if (trainSelect.value !== key) {
+            trainSelect.value = key;
+        }
+        externalLink.href = buildExternalUrl(item);
+        externalLink.classList.remove('hidden');
+    }
+
+    function extractKeyFromIframeSrc(srcStr) {
+        if (!srcStr) return '';
+        try {
+            const parsed = new URL(srcStr, window.location.href);
+            if (!parsed.pathname.endsWith(VERLAUF_PAGE)) return '';
+            return parsed.searchParams.get('key') || '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function openPage(page, extraParams = {}) {
+        const qp = new URLSearchParams({
+            date: activeDate,
+            t: String(Date.now()),
+            ...extraParams
+        });
+        if (page === VERLAUF_PAGE && extraParams.key) {
+            activeTrainKey = String(extraParams.key);
+        }
+        const sep = page.includes('?') ? '&' : '?';
+        iframe.classList.remove('hidden');
+        iframe.src = `${page}${sep}${qp.toString()}`;
+        if (page === VERLAUF_PAGE && activeTrainKey) {
+            syncDropdownToKey(activeTrainKey);
+        }
+    }
+
+    iframe.addEventListener('load', () => {
+        const iframeKey = extractKeyFromIframeSrc(iframe.getAttribute('src') || '');
+        if (iframeKey) {
+            const currentKey = render(iframeKey, false);
+            if (currentKey) {
+                syncDropdownToKey(currentKey);
+            }
+        }
+    });
+
+    function parseTimestamp(dateFallback, timeFallback, isoFallback) {
+        const ms = parseTimestampMs(isoFallback || timeFallback, dateFallback);
+        return Number.isNaN(ms) ? null : ms;
+    }
+
+    function findCurrentOrNextTrainKey(entries, refDateStr) {
+        if (!Array.isArray(entries) || entries.length === 0) return '';
+
+        const preferred = entries.filter(([, t]) => !t?.verbindung?.istZusatz);
+        const pool = preferred.length > 0 ? preferred : entries;
+
+        const todayStr = getLocalTodayIso();
+        if (refDateStr < todayStr) {
+            return pool[pool.length - 1][0];
+        }
+        if (refDateStr > todayStr) {
+            return pool[0][0];
+        }
+
+        const nowMs = Date.now();
+        const enriched = pool.map(([key, t], idx) => {
+            const s = getStartPoint(t);
+            const z = getGoalPoint(t);
+            const depMs = parseTimestamp(s.datum || refDateStr, s.zeit, s.iso);
+            let arrMs = parseTimestamp(z.datum || s.datum || refDateStr, z.zeit, z.iso);
+            if (depMs !== null && arrMs !== null && arrMs < depMs) {
+                arrMs += 24 * 60 * 60 * 1000;
+            }
+            return { key, t, idx, depMs, arrMs };
+        });
+
+        const running = enriched.find(item =>
+            item.depMs !== null &&
+            item.arrMs !== null &&
+            item.depMs <= nowMs &&
+            nowMs <= item.arrMs
+        );
+        if (running) return running.key;
+
+        const upcoming = enriched
+            .filter(item => item.depMs !== null && item.depMs > nowMs)
+            .sort((a, b) => a.depMs - b.depMs);
+        if (upcoming.length > 0) return upcoming[0].key;
+
+        return enriched[enriched.length - 1].key;
+    }
+
+    function openTrain(key) {
+        const dayMap = getDayMap(activeDate);
+        const item = dayMap[key];
+        if (!item) return;
+
+        activeTrainKey = key;
+        externalLink.href = buildExternalUrl(item);
+        externalLink.classList.remove('hidden');
+        if (trainSelect.value !== key) {
+            trainSelect.value = key;
+        }
+        openPage(VERLAUF_PAGE, { key });
+    }
+
+    function render(preferredKey = null, autoOpenVerlauf = false) {
+        const dayMap = getDayMap(activeDate);
+        const entries = Object.entries(dayMap);
+        const wrap = document.getElementById('trainSelectContainer');
+        trainSelect.innerHTML = '';
+
+        if (!entries.length) {
+            activeTrainKey = '';
+            wrap.classList.add('hidden');
+            externalLink.classList.add('hidden');
+            return '';
+        }
+        wrap.classList.remove('hidden');
+        externalLink.classList.remove('hidden');
+
+        entries.forEach(([key, t]) => {
+            const s = getStartPoint(t);
+            const z = getGoalPoint(t);
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = `${s.zeit || '--:--'} | ${t.verbindung.zugNr} (${s.bahnhof || '?'}-${z.bahnhof || '?'})${t.verbindung.istSev ? ' [SEV]' : ''}`;
+            trainSelect.appendChild(opt);
+        });
+
+        const iframeKey = extractKeyFromIframeSrc(iframe.getAttribute('src') || '');
+        const candidateKey = preferredKey || iframeKey || activeTrainKey;
+        const smartKey = findCurrentOrNextTrainKey(entries, activeDate);
+        const chosen = (candidateKey && entries.some(([k]) => k === candidateKey))
+            ? candidateKey
+            : (smartKey || entries[0][0]);
+
+        activeTrainKey = chosen;
+        trainSelect.value = chosen;
+        externalLink.href = buildExternalUrl(dayMap[chosen]);
+
+        if (autoOpenVerlauf && chosen) {
+            openPage(VERLAUF_PAGE, { key: chosen });
+        }
+        return chosen;
+    }
+
+    window.addEventListener('message', (ev) => {
+        const msg = ev.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.date && msg.date !== activeDate) {
+            activeDate = msg.date;
+            datePicker.value = activeDate;
+            activeTrainKey = '';
+        }
+        if (msg.type === 'NEB_SAVE_TRAIN') {
+            const chosen = render(msg.key || null, false);
+            if (msg.openInMain && chosen) {
+                openTrain(chosen);
+            } else if (activeTrainKey) {
+                syncDropdownToKey(activeTrainKey);
+            }
+        } else if (msg.type === 'NEB_DELETE_TRAIN') {
+            const removedActive = msg.key && msg.key === activeTrainKey;
+            if (removedActive) activeTrainKey = '';
+            const nextKey = render(null, false);
+            if (removedActive) {
+                if (nextKey) openPage(VERLAUF_PAGE, { key: nextKey });
+                else openPage(SEARCH_PAGE);
+            }
+        }
+    });
+    window.addEventListener('storage', (e) => {
+        if (e.key === TRAIN_STORAGE_KEY) render(activeTrainKey || null, false);
+    });
+
+    document.getElementById('menuBtn').onclick = (e) => { e.stopPropagation(); menu.classList.toggle('hidden'); };
+    window.onclick = (e) => { if (!menu.classList.contains('hidden') && !menu.contains(e.target)) menu.classList.add('hidden'); };
+    document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => {
+        const page = b.dataset.page;
+        if (page === VERLAUF_PAGE) {
+            const keyToOpen = trainSelect.value || activeTrainKey || render(null, false);
+            if (keyToOpen) {
+                openPage(page, { key: keyToOpen });
+            } else {
+                openPage(page);
+            }
+        } else {
+            openPage(page);
+        }
+        menu.classList.add('hidden');
+    });
+
+    datePicker.onchange = () => {
+        activeDate = datePicker.value || getLocalTodayIso();
+        activeTrainKey = '';
+        const chosen = render(null, false);
+        if (chosen) {
+            openPage(VERLAUF_PAGE, { key: chosen });
+        } else {
+            openPage(SEARCH_PAGE);
+        }
+    };
+
+    trainSelect.onchange = (e) => openTrain(e.target.value);
+    document.getElementById('deleteBtn').onclick = () => {
+        const keyToDelete = trainSelect.value || activeTrainKey;
+        if (keyToDelete) {
+            deleteTrainRecord(activeDate, keyToDelete);
+            if (keyToDelete === activeTrainKey) activeTrainKey = '';
+            const nextKey = render(null, false);
+            if (nextKey) openPage(VERLAUF_PAGE, { key: nextKey });
+            else openPage(SEARCH_PAGE);
+        }
+    };
+    document.getElementById('fsBtn').onclick = () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+        menu.classList.add('hidden');
+    };
+
+    loadSettings().finally(() => {
+        purgeOldDays();
+        const initialKey = render(activeTrainKey || null, false);
+        if (initialKey) {
+            openPage(VERLAUF_PAGE, { key: initialKey });
+        } else {
+            openPage(SEARCH_PAGE);
+        }
+    });     
+</script>
+</body>
+</html>
