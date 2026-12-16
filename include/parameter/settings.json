@@ -1,0 +1,44 @@
+{
+  "_kommentar": "Zentrale Konfiguration für die NEB-App. Alle '_kommentar'-Felder dienen nur der Dokumentation und werden vom Code ignoriert.",
+  "cache": {
+    "_kommentar": "maxRealtimeAgeSec: Gültigkeitsdauer von Echtzeitdaten in Sekunden (180 = 3 Min.). maxStorageDays: Nach wie vielen Tagen alte Fahrtdaten automatisch bereinigt werden.",
+    "maxRealtimeAgeSec": 180,
+    "maxStorageDays": 30
+  },
+  "api": {
+    "_kommentar": "timeoutMs: Maximale Wartezeit auf API-Antworten in ms. defaultDurationMin / defaultResults: Standard-Zeitfenster und Trefferlimit für Abfahrten. tripSearchDurationMin / tripSearchResults: Suchfenster und Trefferlimit bei der Zugsuche.",
+    "timeoutMs": 10000,
+    "defaultDurationMin": 90,
+    "defaultResults": 40,
+    "tripSearchDurationMin": 45,
+    "tripSearchResults": 30
+  },
+  "connections": {
+    "_kommentar": "duration: Zeitfenster in Minuten für Anschlusszüge. results: Max. abgerufene Abfahrten. preloadTopConnections: Wie viele obere Anschlüsse automatisch Via-Halte vorladen. filters: Standard-Auswahl der Filter-Checkboxen (Fernverkehr, Nahverkehr, ÖPNV).",
+    "duration": 90,
+    "results": 40,
+    "maxVisibleConnections": 20,
+    "preloadTopConnections": 3,
+    "windowMinutes": 30,
+    "maxDisplayConnections": 3,
+    "filters": {
+      "fernverkehr": true,
+      "nahverkehr": true,
+      "oepnv": false
+    }
+  },
+  "trips": {
+    "_kommentar": "maxVisibleResults: Maximale Anzahl angezeigter Suchergebnisse in der Zugsuche.",
+    "maxVisibleResults": 25
+  },
+  "delay": {
+    "_kommentar": "Farbschwellen für Verspätungen in Minuten: bis greenMax = grün, bis yellowMax = gelb, darüber = rot.",
+    "greenMax": 3,
+    "yellowMax": 9
+  },
+  "transfer": {
+    "_kommentar": "Umsteigezeit-Bewertung in Minuten: unter 0 = verpasst, bis criticalMax = kritischer Umstieg (gelb), bis reachableMax = erreichbar (grün), darüber = komfortabel (cyan).",
+    "criticalMax": 3,
+    "reachableMax": 9
+  }
+}

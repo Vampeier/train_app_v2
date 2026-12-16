@@ -1,0 +1,2098 @@
+{
+  "900350127": {
+    "type": "stop",
+    "id": "900350127",
+    "name": "Eberswalde, Hauptbahnhof",
+    "location": {
+      "type": "location",
+      "id": "900350127",
+      "latitude": 52.833686,
+      "longitude": 13.79695
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": true,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12060:900350127"
+    },
+    "stationDHID": "de:12060:900350127",
+    "rl100": {
+      "PLC-Gesamt": "DE12662",
+      "RL100-Code": "WE",
+      "RL100-Langname": "Eberswalde Hbf",
+      "RL100-Kurzname": "Eberswalde Hbf",
+      "Typ-Kurz": "Bf",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900350493": {
+    "type": "stop",
+    "id": "900350493",
+    "name": "Niederfinow, Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900350493",
+      "latitude": 52.830773,
+      "longitude": 13.928552
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12060:900350493"
+    },
+    "stationDHID": "de:12060:900350493",
+    "rl100": {
+      "PLC-Gesamt": "DE17707",
+      "RL100-Code": "WNW",
+      "RL100-Langname": "Niederfinow",
+      "RL100-Kurzname": "Niederfinow",
+      "Typ-Kurz": "Bf",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900321068": {
+    "type": "stop",
+    "id": "900321068",
+    "name": "Falkenberg (MOL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900321068",
+      "latitude": 52.807671,
+      "longitude": 13.960302
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12064:900321068"
+    },
+    "stationDHID": "de:12064:900321068",
+    "rl100": {
+      "PLC-Gesamt": "DE13144",
+      "RL100-Code": "WFBG",
+      "RL100-Langname": "Falkenberg (Mark)",
+      "RL100-Kurzname": "Falkenberg (M)",
+      "Typ-Kurz": "Hp",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900321025": {
+    "type": "stop",
+    "id": "900321025",
+    "name": "Bad Freienwalde, Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900321025",
+      "latitude": 52.789962,
+      "longitude": 14.035757
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12064:900321025"
+    },
+    "stationDHID": "de:12064:900321025",
+    "rl100": {
+      "PLC-Gesamt": "DE10438",
+      "RL100-Code": "WFW",
+      "RL100-Langname": "Bad Freienwalde (Oder)",
+      "RL100-Kurzname": "Bad Freienw (O)",
+      "Typ-Kurz": "Bf",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900321013": {
+    "type": "stop",
+    "id": "900321013",
+    "name": "Altranft, Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900321013",
+      "latitude": 52.763696,
+      "longitude": 14.082897
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12064:900321013"
+    },
+    "stationDHID": "de:12064:900321013",
+    "rl100": {
+      "PLC-Gesamt": "DE10207",
+      "RL100-Code": "BART",
+      "RL100-Langname": "Altranft",
+      "RL100-Kurzname": "Altranft",
+      "Typ-Kurz": "Hp",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900321168": {
+    "type": "stop",
+    "id": "900321168",
+    "name": "Wriezen, Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900321168",
+      "latitude": 52.715882,
+      "longitude": 14.139888
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12064:900321168"
+    },
+    "stationDHID": "de:12064:900321168",
+    "rl100": {
+      "PLC-Gesamt": "DE21325",
+      "RL100-Code": "BWRZ",
+      "RL100-Langname": "Wriezen",
+      "RL100-Kurzname": "Wriezen",
+      "Typ-Kurz": "Bf",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900321139": {
+    "type": "stop",
+    "id": "900321139",
+    "name": "Neutrebbin, Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900321139",
+      "latitude": 52.67624,
+      "longitude": 14.237655
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12064:900321139"
+    },
+    "stationDHID": "de:12064:900321139",
+    "rl100": {
+      "PLC-Gesamt": "DE17657",
+      "RL100-Code": "BNTB",
+      "RL100-Langname": "Neutrebbin",
+      "RL100-Kurzname": "Neutrebbin",
+      "Typ-Kurz": "Bf",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900321540": {
+    "type": "stop",
+    "id": "900321540",
+    "name": "Letschin, Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900321540",
+      "latitude": 52.632956,
+      "longitude": 14.347242
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12064:900321540"
+    },
+    "stationDHID": "de:12064:900321540",
+    "rl100": {
+      "PLC-Gesamt": "DE16313",
+      "RL100-Code": "BLTS",
+      "RL100-Langname": "Letschin",
+      "RL100-Kurzname": "Letschin",
+      "Typ-Kurz": "Bf",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900321635": {
+    "type": "stop",
+    "id": "900321635",
+    "name": "Neulangsow",
+    "location": {
+      "type": "location",
+      "id": "900321635",
+      "latitude": 52.568567,
+      "longitude": 14.402877
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": false
+    },
+    "ids": {
+      "ifopt": "de:12064:900321635"
+    },
+    "stationDHID": "de:12064:900321635",
+    "rl100": null
+  },
+  "900321741": {
+    "type": "stop",
+    "id": "900321741",
+    "name": "Seelow, Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900321741",
+      "latitude": 52.538174,
+      "longitude": 14.394463
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12064:900321741"
+    },
+    "stationDHID": "de:12064:900321741",
+    "rl100": {
+      "PLC-Gesamt": "DE19661",
+      "RL100-Code": "BSLO",
+      "RL100-Langname": "Seelow (Mark)",
+      "RL100-Kurzname": "Seelow (Mark)",
+      "Typ-Kurz": "Bf",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900360000": {
+    "type": "stop",
+    "id": "900360000",
+    "name": "Frankfurt (Oder), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900360000",
+      "latitude": 52.336708,
+      "longitude": 14.547144
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": true,
+      "bus": true,
+      "ferry": false,
+      "express": true,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12053:900360000"
+    },
+    "stationDHID": "de:12053:900360000",
+    "rl100": {
+      "PLC-Gesamt": "DE13306",
+      "RL100-Code": "BFP",
+      "RL100-Langname": "Frankfurt (Oder)",
+      "RL100-Kurzname": "Frankfurt (O)",
+      "Typ-Kurz": "Bf",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20290915"
+    }
+  },
+  "900350811": {
+    "type": "stop",
+    "id": "900350811",
+    "name": "Joachimsthal, Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900350811",
+      "latitude": 52.980381,
+      "longitude": 13.749442
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12060:900350811"
+    },
+    "stationDHID": "de:12060:900350811",
+    "rl100": {
+      "PLC-Gesamt": "DE15241",
+      "RL100-Code": "WJT",
+      "RL100-Langname": "Joachimsthal",
+      "RL100-Kurzname": "Joachimsthal",
+      "Typ-Kurz": "Bf",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900350502": {
+    "type": "stop",
+    "id": "900350502",
+    "name": "Joachimsthal, Kaiserbahnhof",
+    "location": {
+      "type": "location",
+      "id": "900350502",
+      "latitude": 52.964047,
+      "longitude": 13.755033
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12060:900350502"
+    },
+    "stationDHID": "de:12060:900350502",
+    "rl100": {
+      "PLC-Gesamt": "DE15242",
+      "RL100-Code": "WJTK",
+      "RL100-Langname": "Joachimsthal Kaiserbahnhof",
+      "RL100-Kurzname": "Joachimsth Kais",
+      "Typ-Kurz": "Hp",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900350809": {
+    "type": "stop",
+    "id": "900350809",
+    "name": "Althüttendorf, Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900350809",
+      "latitude": 52.957413,
+      "longitude": 13.783592
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12060:900350809"
+    },
+    "stationDHID": "de:12060:900350809",
+    "rl100": {
+      "PLC-Gesamt": "DE10200",
+      "RL100-Code": "WAHD",
+      "RL100-Langname": "Althüttendorf",
+      "RL100-Kurzname": "Althüttendorf",
+      "Typ-Kurz": "Hp",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900350060": {
+    "type": "stop",
+    "id": "900350060",
+    "name": "Golzow (BAR), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900350060",
+      "latitude": 52.913977,
+      "longitude": 13.826884
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12060:900350060"
+    },
+    "stationDHID": "de:12060:900350060",
+    "rl100": {
+      "PLC-Gesamt": "DE13824",
+      "RL100-Code": "WGW",
+      "RL100-Langname": "Golzow (b Eberswalde)",
+      "RL100-Kurzname": "Golzow (b Ebw)",
+      "Typ-Kurz": "Hp",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900350124": {
+    "type": "stop",
+    "id": "900350124",
+    "name": "Britz, Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900350124",
+      "latitude": 52.872932,
+      "longitude": 13.820546
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12060:900350124"
+    },
+    "stationDHID": "de:12060:900350124",
+    "rl100": {
+      "PLC-Gesamt": "DE11292",
+      "RL100-Code": "WBR",
+      "RL100-Langname": "Britz",
+      "RL100-Kurzname": "Britz",
+      "Typ-Kurz": "Bf",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900340004": {
+    "type": "stop",
+    "id": "900340004",
+    "name": "Angermünde, Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900340004",
+      "latitude": 53.015825,
+      "longitude": 13.995872
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": true,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12073:900340004"
+    },
+    "stationDHID": "de:12073:900340004",
+    "rl100": {
+      "PLC-Gesamt": "DE10256",
+      "RL100-Code": "WAG",
+      "RL100-Langname": "Angermünde",
+      "RL100-Kurzname": "Angermünde",
+      "Typ-Kurz": "Bf",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900340003": {
+    "type": "stop",
+    "id": "900340003",
+    "name": "Pinnow (UM), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900340003",
+      "latitude": 53.065401,
+      "longitude": 14.089054
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12073:900340003"
+    },
+    "stationDHID": "de:12073:900340003",
+    "rl100": {
+      "PLC-Gesamt": "DE18332",
+      "RL100-Code": "WPI",
+      "RL100-Langname": "Pinnow (Uckermark)",
+      "RL100-Kurzname": "Pinnow (Uckerm)",
+      "Typ-Kurz": "Bf",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900341111": {
+    "type": "stop",
+    "id": "900341111",
+    "name": "Schwedt, Mitte Bhf",
+    "location": {
+      "type": "location",
+      "id": "900341111",
+      "latitude": 53.068259,
+      "longitude": 14.271625
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12073:900341111"
+    },
+    "stationDHID": "de:12073:900341111",
+    "rl100": {
+      "PLC-Gesamt": "DE19582",
+      "RL100-Code": "WSDM",
+      "RL100-Langname": "Schwedt (Oder) Mitte",
+      "RL100-Kurzname": "Schwedt (O) M",
+      "Typ-Kurz": "Hp",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900341110": {
+    "type": "stop",
+    "id": "900341110",
+    "name": "Schwedt, Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900341110",
+      "latitude": 53.063045,
+      "longitude": 14.290628
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "de:12073:900341110"
+    },
+    "stationDHID": "de:12073:900341110",
+    "rl100": {
+      "PLC-Gesamt": "DE19581",
+      "RL100-Code": "WSD",
+      "RL100-Langname": "Schwedt (Oder)",
+      "RL100-Kurzname": "Schwedt (Oder)",
+      "Typ-Kurz": "Bf",
+      "Betriebszustand": "Betrieb",
+      "Datum-Ab": "20201001"
+    }
+  },
+  "900809022": {
+    "type": "stop",
+    "id": "900809022",
+    "name": "Slubice (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900809022",
+      "latitude": 52.335809,
+      "longitude": 14.59476
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "pl:unknown:EVANR-5193610"
+    },
+    "stationDHID": "pl:unknown:EVANR-5193610",
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Słubice",
+      "name_de": "Słubice / Frankfurt (Oder)-Ost",
+      "ipa": "[swuˈbʲit͡sɛ]",
+      "phonetic_de": "swu-BI-ze",
+      "audio": "include/mp3/ttsMP3com_Ewa_900809022.mp3"
+    }
+  },
+  "900809020": {
+    "type": "stop",
+    "id": "900809020",
+    "name": "Kunowice (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900809020",
+      "latitude": 52.341823,
+      "longitude": 14.638843
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "pl:unknown:EVANR-5100083"
+    },
+    "stationDHID": "pl:unknown:EVANR-5100083",
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Kunowice",
+      "name_de": "Kunersdorf (Neumark)",
+      "ipa": "[kunɔˈvʲit͡sɛ]",
+      "phonetic_de": "ku-no-WI-ze",
+      "audio": "include/mp3/ttsMP3com_Ewa_900809020.mp3"
+    }
+  },
+  "900810010": {
+    "type": "stop",
+    "id": "900810010",
+    "name": "Rzepin (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900810010",
+      "latitude": 52.350219,
+      "longitude": 14.815122
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": true,
+      "ferry": false,
+      "express": true,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "pl:unknown:EVANR-5100082"
+    },
+    "stationDHID": "pl:unknown:EVANR-5100082",
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Rzepin",
+      "name_de": "Reppen",
+      "ipa": "[ˈʐɛpʲin]",
+      "phonetic_de": "SCHEP-pin (stimmhaftes Sch wie in 'Journal')",
+      "audio": "include/mp3/ttsMP3com_Ewa_900810010.mp3"
+    }
+  },
+  "900810012": {
+    "type": "stop",
+    "id": "900810012",
+    "name": "Rzepin (PL), Miasto",
+    "location": {
+      "type": "location",
+      "id": "900810012",
+      "latitude": 52.346012,
+      "longitude": 14.82519
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Rzepin Miasto",
+      "name_de": "Reppen Stadt",
+      "ipa": "[ˈʐɛpʲin ˈmʲjastɔ]",
+      "phonetic_de": "SCHEP-pin MJAS-to (stimmhaftes Sch wie in 'Journal')"
+    }
+  },
+  "900810135": {
+    "type": "stop",
+    "id": "900810135",
+    "name": "Jerzmanice Lubuskie (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900810135",
+      "latitude": 52.306531,
+      "longitude": 14.86752
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Jerzmanice Lubuskie",
+      "name_de": "Hermania",
+      "ipa": "[jɛʐmaˈɲit͡sɛ luˈbuskʲɛ]",
+      "phonetic_de": "jesch-ma-NJI-ze lu-BUS-kje"
+    }
+  },
+  "900810134": {
+    "type": "stop",
+    "id": "900810134",
+    "name": "Gadkow Wielki (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900810134",
+      "latitude": 52.246214,
+      "longitude": 14.963498
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Gądków Wielki",
+      "name_de": "Groß Gandern",
+      "ipa": "[ˈɡɔntkuf ˈvʲɛlkʲi]",
+      "phonetic_de": "GONT-kuf WJEL-kji"
+    }
+  },
+  "900810133": {
+    "type": "stop",
+    "id": "900810133",
+    "name": "Pliszka (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900810133",
+      "latitude": 52.20462,
+      "longitude": 15.016444
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Pliszka",
+      "name_de": "Pleiskehammer",
+      "ipa": "[ˈplʲiʂka]",
+      "phonetic_de": "PLISCH-ka"
+    }
+  },
+  "900810132": {
+    "type": "stop",
+    "id": "900810132",
+    "name": "Budachow (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900810132",
+      "latitude": 52.153283,
+      "longitude": 15.081535
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Budachów",
+      "name_de": "Baudach (Mark)",
+      "ipa": "[buˈdaxuf]",
+      "phonetic_de": "bu-DA-chuf"
+    }
+  },
+  "900810131": {
+    "type": "stop",
+    "id": "900810131",
+    "name": "Bytnica (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900810131",
+      "latitude": 52.131188,
+      "longitude": 15.148082
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Bytnica",
+      "name_de": "Beutnitz (Mark)",
+      "ipa": "[bɨtˈɲit͡sa]",
+      "phonetic_de": "byt-NJI-za"
+    }
+  },
+  "900810130": {
+    "type": "stop",
+    "id": "900810130",
+    "name": "Radnica (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900810130",
+      "latitude": 52.090188,
+      "longitude": 15.268978
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Radnica",
+      "name_de": "Rädnitz",
+      "ipa": "[radˈɲit͡sa]",
+      "phonetic_de": "rad-NJI-za"
+    }
+  },
+  "900810129": {
+    "type": "stop",
+    "id": "900810129",
+    "name": "Bedow (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900810129",
+      "latitude": 52.073405,
+      "longitude": 15.311165
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Będów",
+      "name_de": "Bindow",
+      "ipa": "[ˈbɛnduf]",
+      "phonetic_de": "BEN-duf"
+    }
+  },
+  "900810128": {
+    "type": "stop",
+    "id": "900810128",
+    "name": "Nietkowice (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900810128",
+      "latitude": 52.057072,
+      "longitude": 15.35194
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Nietkowice",
+      "name_de": "Deutsch Nettkow",
+      "ipa": "[ɲɛtkɔˈvʲit͡sɛ]",
+      "phonetic_de": "njet-ko-WI-ze"
+    }
+  },
+  "900810001": {
+    "type": "stop",
+    "id": "900810001",
+    "name": "Czerwiensk (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900810001",
+      "latitude": 52.015272,
+      "longitude": 15.412167
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "pl:unknown:EVANR-5100096"
+    },
+    "stationDHID": "pl:unknown:EVANR-5100096",
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Czerwieńsk",
+      "name_de": "Rothenburg (Oder)",
+      "ipa": "[ˈt͡ʂɛrvʲɛj̃sk]",
+      "phonetic_de": "TSCHER-wjenjsk"
+    }
+  },
+  "900810009": {
+    "type": "stop",
+    "id": "900810009",
+    "name": "Przylep (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900810009",
+      "latitude": 51.978092,
+      "longitude": 15.439018
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": false,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "pl:unknown:EVANR-5102886"
+    },
+    "stationDHID": "pl:unknown:EVANR-5102886",
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Przylep",
+      "name_de": "Schertendorf",
+      "ipa": "[ˈpʂɨlɛp]",
+      "phonetic_de": "PSCHY-lep"
+    }
+  },
+  "900810078": {
+    "type": "stop",
+    "id": "900810078",
+    "name": "Swiebodzin",
+    "location": {
+      "type": "location",
+      "id": "900810078",
+      "latitude": 52.245144,
+      "longitude": 15.539536
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Świebodzin",
+      "name_de": "Schwiebus",
+      "ipa": "[ɕfʲɛˈbɔd͡ʑin]",
+      "phonetic_de": "Schfje-BO-dschin",
+      "audio": "include/mp3/ttsMP3com_Ewa_900810078.mp3"
+    }
+  },
+  "5100071": {
+    "type": "stop",
+    "id": "5100071",
+    "name": "Zbaszynek",
+    "location": {
+      "type": "location",
+      "id": "5100071",
+      "latitude": 52.24251,
+      "longitude": 15.818093
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Zbąszynek",
+      "name_de": "Neu Bentschen",
+      "ipa": "[zbɔ̃ˈʂɨnɛk]",
+      "phonetic_de": "sbon-SCHY-nek (nasales o, stimmhaftes s)",
+      "audio": "include/mp3/ttsMP3com_Ewa_5100071.mp3"
+    }
+  },
+  "900810126": {
+    "type": "stop",
+    "id": "900810126",
+    "name": "Poznan (PL), Bahnhof",
+    "location": {
+      "type": "location",
+      "id": "900810126",
+      "latitude": 52.400846,
+      "longitude": 16.910795
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": true
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Poznań Główny",
+      "name_de": "Posen Hauptbahnhof",
+      "ipa": "[ˈpɔznaɲ ˈɡwuvnɨ]",
+      "phonetic_de": "POS-nanj GWUW-ny"
+    }
+  },
+  "5100026": {
+    "type": "stop",
+    "id": "5100026",
+    "name": "Konin",
+    "location": {
+      "type": "location",
+      "id": "5100026",
+      "latitude": 52.231399,
+      "longitude": 18.253334
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Konin",
+      "name_de": "Konin",
+      "ipa": "[ˈkɔɲin]",
+      "phonetic_de": "KO-njin"
+    }
+  },
+  "5100032": {
+    "type": "stop",
+    "id": "5100032",
+    "name": "Kutno",
+    "location": {
+      "type": "location",
+      "id": "5100032",
+      "latitude": 52.226959,
+      "longitude": 19.348616
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Kutno",
+      "name_de": "Kutno",
+      "ipa": "[ˈkutnɔ]",
+      "phonetic_de": "KUT-no"
+    }
+  },
+  "900810152": {
+    "type": "stop",
+    "id": "900810152",
+    "name": "Warschau, Zachodnia",
+    "location": {
+      "type": "location",
+      "id": "900810152",
+      "latitude": 52.219857,
+      "longitude": 20.965155
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Warszawa Zachodnia",
+      "name_de": "Warschau West",
+      "ipa": "[varˈʂava zaˈxɔdɲa]",
+      "phonetic_de": "war-SCHA-wa sa-CHOD-nja"
+    }
+  },
+  "900810150": {
+    "type": "stop",
+    "id": "900810150",
+    "name": "Warschau, Centralna",
+    "location": {
+      "type": "location",
+      "id": "900810150",
+      "latitude": 52.228685,
+      "longitude": 21.003224
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Warszawa Centralna",
+      "name_de": "Warschau Zentralbahnhof / Hauptbahnhof",
+      "ipa": "[varˈʂava t͡sɛnˈtralna]",
+      "phonetic_de": "war-SCHA-wa zen-TRAL-na",
+      "audio": "include/mp3/ttsMP3com_Ewa_900810150.mp3"
+    }
+  },
+  "900810151": {
+    "type": "stop",
+    "id": "900810151",
+    "name": "Warschau, Wschodnia",
+    "location": {
+      "type": "location",
+      "id": "900810151",
+      "latitude": 52.251958,
+      "longitude": 21.051631
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Warszawa Wschodnia",
+      "name_de": "Warschau Ost",
+      "ipa": "[varˈʂava ˈfsxɔdɲa]",
+      "phonetic_de": "war-SCHA-wa FSCHOD-nja",
+      "audio": "include/mp3/ttsMP3com_Ewa_900810151.mp3"
+    }
+  },
+  "900810023": {
+    "type": "stop",
+    "id": "900810023",
+    "name": "Zielona Gora (PL), Glowna",
+    "location": {
+      "type": "location",
+      "id": "900810023",
+      "latitude": 51.94743,
+      "longitude": 15.513754
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "pl:unknown:EVANR-5100222"
+    },
+    "stationDHID": "pl:unknown:EVANR-5100222",
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Zielona Góra Główna",
+      "name_de": "Grünberg (Schlesien) Hauptbahnhof",
+      "ipa": "[ʑɛˈlɔna ˈɡura ˈɡwuvna]",
+      "phonetic_de": "schje-LO-na GU-ra GWUW-na",
+      "audio": "include/mp3/ttsMP3com_Ewa_900810023.mp3"
+    }
+  },
+  "5100012": {
+    "type": "stop",
+    "id": "5100012",
+    "name": "Glogow",
+    "location": {
+      "type": "location",
+      "id": "5100012",
+      "latitude": 51.668953,
+      "longitude": 16.079715
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Głogów",
+      "name_de": "Glogau",
+      "ipa": "[ˈɡwɔɡuf]",
+      "phonetic_de": "GWO-guf",
+      "audio": "include/mp3/ttsMP3com_Ewa_5100012.mp3"
+    }
+  },
+  "5100308": {
+    "type": "stop",
+    "id": "5100308",
+    "name": "Lubin",
+    "location": {
+      "type": "location",
+      "id": "5100308",
+      "latitude": 51.396122,
+      "longitude": 16.193582
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Lubin",
+      "name_de": "Lüben",
+      "ipa": "[ˈlubʲin]",
+      "phonetic_de": "LU-bjin"
+    }
+  },
+  "900810136": {
+    "type": "stop",
+    "id": "900810136",
+    "name": "Legnica (PL)",
+    "location": {
+      "type": "location",
+      "id": "900810136",
+      "latitude": 51.214009,
+      "longitude": 16.168825
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": true
+    },
+    "ids": {
+      "ifopt": "pl:unknown:EVANR-5100035"
+    },
+    "stationDHID": "pl:unknown:EVANR-5100035",
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Legnica",
+      "name_de": "Liegnitz",
+      "ipa": "[lɛɡˈɲit͡sa]",
+      "phonetic_de": "leg-NJI-za"
+    }
+  },
+  "900810019": {
+    "type": "stop",
+    "id": "900810019",
+    "name": "Wroclaw (PL), Glowny",
+    "location": {
+      "type": "location",
+      "id": "900810019",
+      "latitude": 51.096026,
+      "longitude": 17.036653
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": true
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Wrocław Główny",
+      "name_de": "Breslau Hauptbahnhof",
+      "ipa": "[ˈvrɔt͡swaf ˈɡwuvnɨ]",
+      "phonetic_de": "WROZ-waf GWUW-ny"
+    }
+  },
+  "5100046": {
+    "type": "stop",
+    "id": "5100046",
+    "name": "Opole Glowne",
+    "location": {
+      "type": "location",
+      "id": "5100046",
+      "latitude": 50.661514,
+      "longitude": 17.925866
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Opole Główne",
+      "name_de": "Oppeln Hauptbahnhof",
+      "ipa": "[ɔˈpɔlɛ ˈɡwuvnɛ]",
+      "phonetic_de": "o-PO-le GWUW-ne"
+    }
+  },
+  "5100119": {
+    "type": "stop",
+    "id": "5100119",
+    "name": "Kedzierzyn Kozle",
+    "location": {
+      "type": "location",
+      "id": "5100119",
+      "latitude": 50.344357,
+      "longitude": 18.204765
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Kędzierzyn-Koźle",
+      "name_de": "Kandrzin-Cosel (Heydebreck O.S.)",
+      "ipa": "[kɛnˈd͡ʑɛʐɨn ˈkɔʑlɛ]",
+      "phonetic_de": "ken-DSCHE-schyn KOSCH-le"
+    }
+  },
+  "5100011": {
+    "type": "stop",
+    "id": "5100011",
+    "name": "Gliwice",
+    "location": {
+      "type": "location",
+      "id": "5100011",
+      "latitude": 50.30111,
+      "longitude": 18.677157
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Gliwice",
+      "name_de": "Gleiwitz",
+      "ipa": "[ɡlʲiˈvʲit͡sɛ]",
+      "phonetic_de": "gli-WI-ze"
+    }
+  },
+  "5100070": {
+    "type": "stop",
+    "id": "5100070",
+    "name": "Zabrze",
+    "location": {
+      "type": "location",
+      "id": "5100070",
+      "latitude": 50.305281,
+      "longitude": 18.786943
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Zabrze",
+      "name_de": "Hindenburg O.S. / Zabrze",
+      "ipa": "[ˈzabʐɛ]",
+      "phonetic_de": "SAB-sche (stimmhaftes s und stimmhaftes sch)"
+    }
+  },
+  "5100020": {
+    "type": "stop",
+    "id": "5100020",
+    "name": "Katowice",
+    "location": {
+      "type": "location",
+      "id": "5100020",
+      "latitude": 50.257512,
+      "longitude": 19.017165
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Katowice",
+      "name_de": "Kattowitz",
+      "ipa": "[katɔˈvʲit͡sɛ]",
+      "phonetic_de": "ka-to-WI-ze"
+    }
+  },
+  "5100028": {
+    "type": "stop",
+    "id": "5100028",
+    "name": "Krakow Glowny",
+    "location": {
+      "type": "location",
+      "id": "5100028",
+      "latitude": 50.067192,
+      "longitude": 19.947423
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Kraków Główny",
+      "name_de": "Krakau Hauptbahnhof",
+      "ipa": "[ˈkrakuf ˈɡwuvnɨ]",
+      "phonetic_de": "KRA-kuf GWUW-ny",
+      "audio": "include/mp3/ttsMP3com_Ewa_5100028.mp3"
+    }
+  },
+  "5100240": {
+    "type": "stop",
+    "id": "5100240",
+    "name": "Krakow Plaszow",
+    "location": {
+      "type": "location",
+      "id": "5100240",
+      "latitude": 50.035092,
+      "longitude": 19.974894
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Kraków Płaszów",
+      "name_de": "Krakau-Plaszow",
+      "ipa": "[ˈkrakuf ˈpwaʂuf]",
+      "phonetic_de": "KRA-kuf PWA-schuf"
+    }
+  },
+  "5100227": {
+    "type": "stop",
+    "id": "5100227",
+    "name": "Bochnia",
+    "location": {
+      "type": "location",
+      "id": "5100227",
+      "latitude": 49.9773,
+      "longitude": 20.430773
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Bochnia",
+      "name_de": "Salzberg / Bochnia",
+      "ipa": "[ˈbɔxɲa]",
+      "phonetic_de": "BOCH-nja"
+    }
+  },
+  "5100230": {
+    "type": "stop",
+    "id": "5100230",
+    "name": "Tarnow",
+    "location": {
+      "type": "location",
+      "id": "5100230",
+      "latitude": 50.005401,
+      "longitude": 20.97418
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Tarnów",
+      "name_de": "Tarnau / Tarnow",
+      "ipa": "[ˈtarnuf]",
+      "phonetic_de": "TAR-nuf"
+    }
+  },
+  "5100228": {
+    "type": "stop",
+    "id": "5100228",
+    "name": "Debica",
+    "location": {
+      "type": "location",
+      "id": "5100228",
+      "latitude": 50.054419,
+      "longitude": 21.405563
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Dębica",
+      "name_de": "Dembitz",
+      "ipa": "[dɛmˈbʲit͡sa]",
+      "phonetic_de": "dem-BI-za"
+    }
+  },
+  "5100229": {
+    "type": "stop",
+    "id": "5100229",
+    "name": "Rzeszow Glowny",
+    "location": {
+      "type": "location",
+      "id": "5100229",
+      "latitude": 50.04311,
+      "longitude": 22.006798
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Rzeszów Główny",
+      "name_de": "Reichshof / Rzeszów Hauptbahnhof",
+      "ipa": "[ˈʐɛʂuf ˈɡwuvnɨ]",
+      "phonetic_de": "SCHE-schuf GWUW-ny (erstes Sch stimmhaft wie in 'Journal')"
+    }
+  },
+  "5101932": {
+    "type": "stop",
+    "id": "5101932",
+    "name": "Lancut",
+    "location": {
+      "type": "location",
+      "id": "5101932",
+      "latitude": 50.081431,
+      "longitude": 22.22751
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Łańcut",
+      "name_de": "Landshut (Galizien) / Łańcut",
+      "ipa": "[ˈwajɲt͡sut]",
+      "phonetic_de": "WAINJ-zut"
+    }
+  },
+  "5100195": {
+    "type": "stop",
+    "id": "5100195",
+    "name": "Przeworsk",
+    "location": {
+      "type": "location",
+      "id": "5100195",
+      "latitude": 50.067219,
+      "longitude": 22.503353
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Przeworsk",
+      "name_de": "Przeworsk",
+      "ipa": "[ˈpʂɛvɔrsk]",
+      "phonetic_de": "PSCHE-worsk"
+    }
+  },
+  "5100233": {
+    "type": "stop",
+    "id": "5100233",
+    "name": "Jaroslaw",
+    "location": {
+      "type": "location",
+      "id": "5100233",
+      "latitude": 50.010668,
+      "longitude": 22.677897
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Jarosław",
+      "name_de": "Jaroslau",
+      "ipa": "[jaˈrɔswaf]",
+      "phonetic_de": "ja-RO-swaf"
+    }
+  },
+  "5102825": {
+    "type": "stop",
+    "id": "5102825",
+    "name": "Przemysl Zasanie",
+    "location": {
+      "type": "location",
+      "id": "5102825",
+      "latitude": 49.793633,
+      "longitude": 22.774117
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Przemyśl Zasanie",
+      "name_de": "Premissel-Zasanie",
+      "ipa": "[ˈpʂɛmɨɕl zaˈsaɲɛ]",
+      "phonetic_de": "PSCHE-myschl sa-SA-nje"
+    }
+  },
+  "5100234": {
+    "type": "stop",
+    "id": "5100234",
+    "name": "Przemysl Glowny",
+    "location": {
+      "type": "location",
+      "id": "5100234",
+      "latitude": 49.783664,
+      "longitude": 22.776364
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Przemyśl Główny",
+      "name_de": "Premissel Hauptbahnhof",
+      "ipa": "[ˈpʂɛmɨɕl ˈɡwuvnɨ]",
+      "phonetic_de": "PSCHE-myschl GWUW-ny",
+      "audio": "include/mp3/ttsMP3com_Ewa_5100234.mp3"
+    }
+  },
+  "5100013": {
+    "type": "stop",
+    "id": "5100013",
+    "name": "Gniezno",
+    "location": {
+      "type": "location",
+      "id": "5100013",
+      "latitude": 52.529652,
+      "longitude": 17.602182
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Gniezno",
+      "name_de": "Gnesen",
+      "ipa": "[ˈɡɲɛznɔ]",
+      "phonetic_de": "GNJES-no"
+    }
+  },
+  "5100015": {
+    "type": "stop",
+    "id": "5100015",
+    "name": "Inowroclaw",
+    "location": {
+      "type": "location",
+      "id": "5100015",
+      "latitude": 52.804947,
+      "longitude": 18.244057
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Inowrocław",
+      "name_de": "Hohensalza",
+      "ipa": "[inɔˈvrɔt͡swaf]",
+      "phonetic_de": "i-no-WROZ-waf"
+    }
+  },
+  "5100005": {
+    "type": "stop",
+    "id": "5100005",
+    "name": "Bydgoszcz Glowna",
+    "location": {
+      "type": "location",
+      "id": "5100005",
+      "latitude": 53.135112,
+      "longitude": 17.99164
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Bydgoszcz Główna",
+      "name_de": "Bromberg Hauptbahnhof",
+      "ipa": "[ˈbɨdɡɔʂt͡ʂ ˈɡwuvna]",
+      "phonetic_de": "BYD-goschtsch GWUW-na"
+    }
+  },
+  "5100061": {
+    "type": "stop",
+    "id": "5100061",
+    "name": "Tczew",
+    "location": {
+      "type": "location",
+      "id": "5100061",
+      "latitude": 54.097317,
+      "longitude": 18.790152
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Tczew",
+      "name_de": "Dirschau",
+      "ipa": "[tt͡ʂɛf]",
+      "phonetic_de": "TSCHEF"
+    }
+  },
+  "5100009": {
+    "type": "stop",
+    "id": "5100009",
+    "name": "Gdansk Glowny",
+    "location": {
+      "type": "location",
+      "id": "5100009",
+      "latitude": 54.355523,
+      "longitude": 18.643807
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Gdańsk Główny",
+      "name_de": "Danzig Hauptbahnhof",
+      "ipa": "[ɡdaɲsk ˈɡwuvnɨ]",
+      "phonetic_de": "GDANJSK GWUW-ny"
+    }
+  },
+  "5101307": {
+    "type": "stop",
+    "id": "5101307",
+    "name": "Gdansk Wrzeszcz",
+    "location": {
+      "type": "location",
+      "id": "5101307",
+      "latitude": 54.381862,
+      "longitude": 18.605432
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Gdańsk Wrzeszcz",
+      "name_de": "Danzig-Langfuhr",
+      "ipa": "[ɡdaɲsk ˈvʐɛʂt͡ʂ]",
+      "phonetic_de": "GDANJSK WSCHESCHTSCH"
+    }
+  },
+  "5101104": {
+    "type": "stop",
+    "id": "5101104",
+    "name": "Gdansk Oliwa",
+    "location": {
+      "type": "location",
+      "id": "5101104",
+      "latitude": 54.40989,
+      "longitude": 18.571741
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Gdańsk Oliwa",
+      "name_de": "Danzig-Oliva",
+      "ipa": "[ɡdaɲsk ɔˈlʲiva]",
+      "phonetic_de": "GDANJSK o-LI-wa"
+    }
+  },
+  "5100056": {
+    "type": "stop",
+    "id": "5100056",
+    "name": "Sopot",
+    "location": {
+      "type": "location",
+      "id": "5100056",
+      "latitude": 54.440166,
+      "longitude": 18.56232
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Sopot",
+      "name_de": "Zoppot",
+      "ipa": "[ˈsɔpɔt]",
+      "phonetic_de": "SO-pot"
+    }
+  },
+  "5100010": {
+    "type": "stop",
+    "id": "5100010",
+    "name": "Gdynia Glowna",
+    "location": {
+      "type": "location",
+      "id": "5100010",
+      "latitude": 54.520844,
+      "longitude": 18.529555
+    },
+    "products": {
+      "suburban": false,
+      "subway": false,
+      "tram": false,
+      "bus": false,
+      "ferry": false,
+      "express": true,
+      "regional": false
+    },
+    "rl100": null,
+    "pl_info": {
+      "name_pl": "Gdynia Główna",
+      "name_de": "Gdingen Hauptbahnhof",
+      "ipa": "[ˈɡdɨɲa ˈɡwuvna]",
+      "phonetic_de": "GDY-nja GWUW-na",
+      "audio": "include/mp3/ttsMP3com_Ewa_5100010.mp3"
+    }
+  }
+}

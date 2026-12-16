@@ -1,0 +1,28 @@
+{
+  "lineName": "",
+  "currentlyStoppingAt": "",
+  "operatorNames": "",
+  "language": "de",
+  "dateFormat": "iso",
+  "when": "",
+  "fromWhen": "",
+  "untilWhen": "",
+  "autoUseSaveDateRange": true,
+  "flags": {
+    "onlyCurrentlyRunning": false,
+    "stopovers": false,
+    "remarks": true,
+    "subStops": false,
+    "entrances": false,
+    "pretty": false
+  },
+  "products": {
+    "regional": true,
+    "bus": true,
+    "suburban": true,
+    "subway": true,
+    "tram": true,
+    "ferry": true,
+    "express": true
+  }
+}
